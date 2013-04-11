@@ -436,20 +436,28 @@ When consume succeeds, advanced the input
     parse.run(p, 'b'); // Error!  ExpectError for expected 'a'
 
 
+### parse.anyToken()
+Parser that consumes any token.
+
+    var p = parse.anyToken();
+    parse.run(p, ''); // Error! Unexpected eof
+    parse.run(p, 'b'); // 'b'
+    parse.run(p, 'a'); // 'a'
+
 ### parse.character(c, [pred])
 Parser that consumes a single token from the head of input if 'pred' returns true when passed 'c' and found value.
 
 'pred' default to strict equality compare.
 
     var p = parse.character('a');
-    parse.run(p, ''); // Error!
-    parse.run(p, 'b'); // Error!
+    parse.run(p, ''); // Error! Unexpected eof
+    parse.run(p, 'b'); // Error! Unexpected 'b'
     parse.run(p, 'a'); // 'a'
     parse.run(p, 'abc'); // 'a'
 
     var p = parse.character(5, (x, y) -> x > y);
     parse.runStream(p, stream.from([3])); // 5
-    parse.runStream(p, stream.from([10])); // Error!
+    parse.runStream(p, stream.from([10])); // Error! Unexpected 10
 
 
 ### parse.string(str, [pred])
@@ -467,7 +475,96 @@ Parser that consumes a sequence of characters from the head of input if 'pred' r
 
 
 # parse/parse_string
+Parsers for working specifically with string data. Assume stream input. Provide better error messages and more flexibility vs regular parsers.
 
+## Parsers
+
+### parse_string.character(c)
+Parser that consumes character 'c'. Does a string equality compare, converting both 'c' and found value to
+strings before comparing them.
+
+    var p = parse_string.character('a');
+    parse.run(p, ''); // Error! UnexpectError eof
+    parse.run(p, 'b'); // Error! ExpectError expected 'a' found 'b'
+    parse.run(p, 'a'); // 'a'
+    parse.run(p, 'abc'); // 'a'
+
+    var p = parse_string.character('1');
+    parse.run(p, stream.from[1, 2, 3]); // 1
+
+
+### parse_string.string(str)
+Parser that consumes string 'str'. Does a string equality compare, converting characters of 'str' and found value to strings before comparing them.
+
+    var p = parse_string.string('abc');
+    parse.run(p, ''); // Error! UnexpectError eof
+    parse.run(p, 'ab'); // Error! UnexpectError eof
+    parse.run(p, 'azbc'); // Error! ExpectError expected 'b' found 'z'
+    parse.run(p, 'abc'); // 'abc'
+    parse.run(p, 'abcdef'); // 'abc'
+
+### parse_string.trie(strs)
+Parser that constructs a trie parser for an array of strings 'strs'. This has the same behavior as a choice parser of 'strs', but for large arrays with overlaps, will be more efficient.
+
+    var p = parse_string.trie(['ab', 'abc', 'abd']);
+    parse.run(p, ''); // Error! UnexpectError eof
+    parse.run(p, 'a'); // Error! UnexpectError eof
+    parse.run(p, 'ab'); // 'ab'
+    parse.run(p, 'abc'); // 'abc'
+    parse.run(p, 'abd'); // 'abd'
+
+
+### parse_string.anyChar
+Parser that consumes any character. 
+
+    var p = parse_string.anyChar;
+    parse.run(p, ''); // Error! UnexpectError eof
+    parse.run(p, 'a'); // 'a'
+    parse.run(p, 'z'); // 'z'
+    parse.run(p, '!'); // '!'
+    parse.run(p, 'abc'); // 'a'
+    parse.run(p, ' '); // Error!
+
+
+### parse_string.anyChar
+Parser that consumes any letter. 
+
+    var p = parse_string.anyLetter;
+    parse.run(p, ''); // Error! UnexpectError eof
+    parse.run(p, 'a'); // 'a'
+    parse.run(p, 'z'); // 'z'
+    parse.run(p, '!'); // Error!
+    parse.run(p, '2'); // Error!
+    parse.run(p, ' '); // Error!
+
+### parse_string.space
+Parser that consumes any space character. 
+
+    var p = parse_string.space;
+    parse.run(p, ''); // Error! UnexpectError eof
+    parse.run(p, 'a'); // Error!
+    parse.run(p, ' '); // ' '
+
+
+### parse_string.digit
+Parser that consumes any digit character. 
+
+    var p = parse_string.digit;
+    parse.run(p, ''); // Error! UnexpectError eof
+    parse.run(p, 'a'); // Error!
+    parse.run(p, ' '); // Error!
+    parse.run(p, '2'); // '2'
+    parse.run(p, '7'); // '7'
 
 
 #parse/parse_eager
+Redefines iterative parser from 'parse' module to return regular javascript arrays instead of streams.
+
+## Parsers
+### parse_eager.many
+### parse_eager.many1
+### parse_eager.times
+### parse_eager.betweenTimes
+### parse_eager.sequence
+### parse_eager.sepBy
+### parse_eager.sepBy1
