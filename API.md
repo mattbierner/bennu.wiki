@@ -1,0 +1,473 @@
+# parse/parse
+
+## Objects
+
+### parse.Position
+Default object used to track the parser's position in the input stream.
+'parse.Position' simply keeps track of the index in the stream.
+
+### parse.InputState
+Default state object. Keeps track of the stream and position.
+
+
+## Parser Creation
+
+### parse.rec(def)
+Creates a function using a factory function 'def' to allow self references.
+
+'def' is a function that is passed a reference to the object to be created and
+returns the object to be created.
+
+For example, using a traditional definition the self reference to 'b'
+evaluates to undefined:
+
+    var b = parse.either(parse.character('b'), b)
+    
+    // Really this is equivalent to:
+    var b = parse.either(parse.character('b'), undefined)
+
+Using rec, we fix this.
+
+    var b = rec(self ->
+        parse.either(parse.character('b'), self));
+
+and now 'b' correctly references itself.
+
+
+### parse.Parser(name, impl)
+Create a parser with display name 'name' and implementation 'impl'.
+
+Display names simply help with debugging.
+
+Also attaches a unique id for memoization. Any parser to be memoized must be
+created using 'parse.Parser' or supply an unique id.
+
+
+### parse.RecParser(name, def)
+Create a recursivly defined named parser.
+
+Just shorthand for:
+
+    parse.Parser(name, ref(def));
+
+
+## Errors
+
+### ParseError(pos, msg)
+Base parse.js error object. An error for parse position 'pos' with message
+'msg'.
+
+
+### MultipleError(...errors)
+Merges one or more 'ParserError' into a single error.
+
+Position is the position of the first error. Message is combined messages from
+'errors'.
+
+### UnknownError(pos)
+ParseError at position 'pos' when the cause is unknown.
+
+
+### UnexpectError(pos, unexpected)
+ParseError when an unexpected token 'unexpected' is encountered at position 'pos'.
+
+
+### ExpectedError(pos, expected, [found])
+ParseError when an unexpected token 'found' is encountered at position 'pos' when 
+'expected was expected'.
+
+
+## Running
+Running parsers.
+
+Default return continuation returns value. Default break continuation throws value.
+
+
+### parse.run(p, input)
+Run parser 'p' against array like object 'input'. Supplies default state and
+default return and error continuations.
+
+
+### parse.runStream(p, s)
+Run parser 'p' against Nu style stream 's'. Supplies default state and default
+return and error continuations.
+
+
+### parse.runState(p, state)
+Run parser 'p' against state 'state'. Supplies default return and error continuations.
+
+
+### parse.runMany(p, input)
+Lazily run parser 'p' zero or more times against array like object 'input'.
+Supplies default state and default return and error continuations.
+
+Returns a lazy Nu stream of results.
+
+
+### parse.runManyStream(p, s)
+Lazily run parser 'p' zero or more times against Nu style stream 's'.
+Supplies default state and default return and error continuations.
+
+Returns a lazy Nu stream of results.
+
+
+### parse.runState(p, state)
+Lazily run parser 'p' zero or more times against state 'state'.
+Supplies default return and error continuations.
+
+Returns a lazy Nu stream of results.
+
+
+### parse.test(p, input)
+Run parser 'p' against array like object 'input'. Supplies default state and
+default return and error continuations.
+
+Return boolean indicating if the parser succeeded or failed.
+
+
+### parse.testStream(p, s)
+Run parser 'p' against Nu style stream 's'. Supplies default state and default
+return and error continuations.
+
+Return boolean indicating if the parser succeeded or failed.
+
+
+### parse.testState(p, state)
+Run parser 'p' against state 'state'. Supplies default return and error continuations.
+
+Return boolean indicating if the parser succeeded or failed.
+
+
+### parse.exec(p, state, m, cok, cerr, eok, eerr)
+Run parser 'p' against state 'state' with memoization table 'm' and continuations
+'cok', 'cerr', 'eok', 'eerr'.
+
+Returns extracted result.
+
+## Parsers
+
+### parse.always(x)
+Parser that always succeeds with 'x'.
+
+    var p = parse.always('3');
+    parse.run(p, ''); // 3
+    parse.run(p, 'abc'); // 3
+
+### parse.never([msg])
+Parser that always fails with error.
+
+If 'msg' is not specified, fails with 'UnknownError'. Otherwise, fails with 'ParseError' with message 'msg'
+
+    parse.run(parse.never(), 'abc'); // throws UnknownError
+    parse.run(parse.never('Error'), 'abc'); // throws ParserError with error message "Error"
+
+### parse.bind(p, f)
+Parser that parses 'p', passing the result to function 'f' which returns a parser to continue the computation.
+
+'f' is passed three arguments: the value from 'p', the state from 'p' and the memotable from 'p'
+
+    var p = parse.bind(parse.always(1), x -> parse.always(x + 1));
+    parse.run(p, ''); // 2
+    
+    var err = parse.bind(parse.never(), x -> parse.always(x + 1));
+    parse.run(p, ''); // throws UnknownError, 'f' never called.
+
+
+### parse.binda(p, f)
+Same operation as bind, but 'p' succeeds with a Nu stream and 'f' is called with stream values as arguments.
+
+    var seq = parse.sequence(parse.always(1), parse.always(2));
+    var p = parse.binda(seq, (x, y) -> parse.always(x + y));
+    parse.run(p, ''); // 3
+    
+    var err = parse.binda(parse.never(), (x, y) -> parse.always(x + y));
+    parse.run(p, ''); // throws UnknownError, 'f' never called.
+
+
+### parse.eof()
+Parser that matches the end of input. Fails if end of input is not found.
+
+    parse.run(parse.eof(), ''); // succeeds
+    parse.run(parse.eof(), 'abc'); // fails, throwing 'ExpectError'
+
+### parse.extract(f)
+Parser that extracts the parse state and succeeds with result of function 'f' called on state.
+
+    parse.run(parse.extract(state -> state.pos), ''); // 0
+
+### parse.examine()
+Parser succeeds with parse state 
+
+    parse.run(parse.examine(), ''); // Parse state object,
+
+### parse.next(p, q)
+Parser that consumes 'p' then 'q'. Returns result from 'q'
+
+    var p = parse.next(parse.character('a'), parse.character('b'));
+    parse.run(p, 'ab'); // b 
+    parse.run(p, 'abc'); // b
+    parse.run(p, 'a'); // Error!
+    parse.run(p, 'aab'); // Error!
+    parse.run(p, 'ba'); // Error!
+
+### parse.either(p, q)
+Parser that succeeds with either 'p' or 'q'. Attempts 'p' first and if 'p' fails attempts 'q'
+
+If both fail, fails with a MultipleError with errors from 'p' and 'q'. 
+
+    var p = parse.either(
+        parse.character('a'),
+        parse.character('b'));
+    parse.run(p, 'a'); // a 
+    parse.run(p, 'b'); // b
+    parse.run(p, 'c'); // Error! MultipleError
+    
+    // Either does not automatically backtrack, use 'parse.attempt'
+    var p = parse.either(
+        parse.next(
+            parse.character('a'),
+            parse.character('b')),
+        parse.next(
+            parse.character('a'),
+            parse.character('c')));
+    parse.run(p, 'ab'); // b
+    parse.run(p, 'ac'); // Error! First parser succeeded on 'a' then failed on 'c'.
+    // Returned error is the error from the first parser
+
+
+### parse.attempt(p)
+Parser that attempts to parse 'p' and can backtrack if needed. 
+
+Useful with either parsers
+
+    // Modified example from 'parse.either'
+    var p = parse.either(
+        parse.attempt(parse.next(
+            parse.character('a'),
+            parse.character('b'))),
+        parse.next(
+            parse.character('a'),
+            parse.character('c')));
+    parse.run(p, 'ab'); // b
+    parse.run(p, 'ac'); // c
+    parse.run(p, 'z'); // Error! MultipleError 
+
+
+### parse.choice(...choices)
+Parser that attempts a variable number of parser in order until one succeeds or all fail.
+
+When all fails, returns a MultipleError with all errors from 'choices'.
+
+    var p = parse.choice(
+        parse.character('a'),
+        parse.character('b'),
+        parse.character('c')); 
+    parse.run(p, 'a'); // a
+    parse.run(p, 'b'); // b
+    parse.run(p, 'c'); // c
+    parse.run(p, 'z'); // Error! MultipleError
+
+
+### parse.optional(p, [default])
+Parser consumes 'p' zero or one time. Succeeds with 'default' if 'p' fails. 
+
+    var p = parse.next(
+        parse.character('a'),
+        parse.optional(parse.character('b'), 'def'));
+    parse.run(p, 'ab'); // b
+    parse.run(p, 'a'); // 'def'
+    parse.run(p, 'az'); // 'def'
+    parse.run(p, 'b'); // Error!
+
+
+### parse.many(p)
+Parser that consumes 'p' zero or more times and succeeds with a Nu stream of results.
+
+    var p = parse.many(parse.character('a'));
+    parse.run(p, ''); // empty stream 
+    parse.run(p, 'z'); // empty stream
+    parse.run(p, 'a'); // stream of ['a'] 
+    parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
+    parse.run(p, 'aabaa); // stream of ['a', 'a'] 
+
+### parse.many1(p)
+Parser that consumes 'p' one or more times and succeeds with a Nu stream of results.
+
+    var p = parse.many1(parse.character('a'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'a'); // stream of ['a'] 
+    parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
+    parse.run(p, 'aabaa); // stream of ['a', 'a'] 
+
+### parse.times(n, p)
+Parser that consumes 'p' exactly n times and succeeds with a Nu stream of results.
+
+    var p = parse.times(2, parse.character('a'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'a'); // Error!
+    parse.run(p, 'aa'); // stream of ['a', 'a'] 
+    parse.run(p, 'aaaa); // stream of ['a', 'a'] 
+
+
+### parse.betweenTimes(min, max, p)
+Parser that consumes 'p' between 'min' and 'max' times and succeeds with a Nu stream of results.
+
+    var p = parse.betweenTimes(2, 4, parse.character('a'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'a'); // Error!
+    parse.run(p, 'aa'); // stream of ['a', 'a'] 
+    parse.run(p, 'aaaa); // stream of ['a', 'a', 'a', 'a'] 
+    parse.run(p, 'aaaba); // stream of ['a', 'a', 'a'] 
+    parse.run(p, 'aaaaaa); // stream of ['a', 'a', 'a', 'a'] 
+
+### parse.sequence(...parsers)
+Parser that parses parsers in order and succeeds with Nu stream of results.
+
+    var p = parse.sequence(
+        parse.character('a'),
+        parse.character('b'),
+        parse.character('c'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'ab'); // Error!
+    parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
+    parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
+
+### parse.consParser(p, q)
+Parser that cons the result of 'p' onto result of 'q'. 'q' must return a Nu stream.
+
+    var p = parse.consParser(
+       parse.character('a'),
+       parse.sequence(
+          parse.character('b'),
+          parse.character('c'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'ab'); // Error!
+    parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
+    parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
+
+### parse.concatParser(p, q)
+Parser that joins the result of 'p' onto result of 'q'. Both 'p' and 'q' must return a Nu stream.
+
+   var p = parse.concatParser(
+       parse.sequence(
+          parse.character('a'),
+          parse.character('b'),
+       parse.sequence(
+          parse.character('c'),
+          parse.character('d'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'ab'); // Error!
+    parse.run(p, 'abc'); // Error!
+    parse.run(p, 'abcd'); // stream of ['a', 'b', 'c', 'd'] 
+    parse.run(p, 'abcdefg'); // stream of ['a', 'b', 'c', 'd'] 
+
+### parse.between(open, close, p)
+Parser that parses 'open' then 'p' then 'close' and returns result from 'p'.
+
+    var p = parse.between(parse.character('['), parse.character(']'),
+       parse.many(parse.character('a')));
+    parse.run(p, ''); // Error!
+    parse.run(p, '['); // Error!
+    parse.run(p, ']'); // Error!
+    parse.run(p, '[]'); // stream of []
+    parse.run(p, '[a]'); // stream of ['a'] 
+    parse.run(p, '[aa'); // Error!
+    parse.run(p, '[aaa]'); // stream of ['a', 'a', 'a'] 
+
+
+### parse.sepBy(sep, p)
+Parser that consumes 'p' separated by 'sep' zero or more times. Returns Nu stream of results.
+
+    var p = parse.sepBy(parse.character(','),
+        parse.character('a'));
+    parse.run(p, ''); // stream of []
+    parse.run(p, 'x'); // stream of []
+    parse.run(p, ','); // stream of []
+    parse.run(p, 'a'); // stream of ['a']
+    parse.run(p, 'abc'); // stream of ['a'] 
+    parse.run(p, 'a,a'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // stream of ['a']
+
+### parse.sepBy(sep, p)
+Parser that consumes 'p' separated by 'sep' one or more times. Returns Nu stream of results.
+
+    var p = parse.sepBy(parse.character(','),
+        parse.character('a'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'x'); // Error!
+    parse.run(p, ','); // Error!
+    parse.run(p, 'a'); // stream of ['a']
+    parse.run(p, 'abc'); // stream of ['a'] 
+    parse.run(p, 'a,a'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // stream of ['a']
+
+
+### parse.token(consume, [err])
+Parser that consumes a single item from the head of input if 'consume' returns true for that item.
+Fails to consume input if consume is false or input is empty. 
+
+When consume succeeds, advanced the input
+
+'err' is called to get the error object when 'consume' fails. Defaults to returning an UnexpectError
+
+    var p = parse.token(x -> x === 'a');
+    parse.run(p, ''); // Error!
+    parse.run(p, 'b'); // Error!
+    parse.run(p, 'a'); // 'a'
+    parse.run(p, 'abc'); // 'a'
+
+    var p = parse.next(
+        parse.token(x -> x === 'a'),
+        parse.token(x -> x === 'b'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'b'); // Error!
+    parse.run(p, 'a'); // Error!
+    parse.run(p, 'ab'); // 'b'
+    parse.run(p, 'abc'); // 'b'
+
+    var p = parse.token(x -> x === 'a', (pos, found) -> new parse.ExpectError(pos, 'a', found));
+    parse.run(p, ''); // Error! ExpectError for expected 'a'
+    parse.run(p, 'b'); // Error!  ExpectError for expected 'a'
+
+
+### parse.character(c, [pred])
+Parser that consumes a single token from the head of input if 'pred' returns true when passed 'c' and found value.
+
+'pred' default to strict equality compare.
+
+    var p = parse.character('a');
+    parse.run(p, ''); // Error!
+    parse.run(p, 'b'); // Error!
+    parse.run(p, 'a'); // 'a'
+    parse.run(p, 'abc'); // 'a'
+
+    var p = parse.character(5, (x, y) -> x > y);
+    parse.runStream(p, stream.from([3])); // 5
+    parse.runStream(p, stream.from([10])); // Error!
+
+
+### parse.string(str, [pred])
+Parser that consumes a sequence of characters from the head of input if 'pred' returns true for all characters. Succeeds with 'str'.
+
+    var p = parse.string('abc');
+    parse.run(p, ''); // Error!
+    parse.run(p, 'ab'); // Error!
+    parse.run(p, 'abc'); // 'abc'
+    parse.run(p, 'abcdef); // 'abc'
+
+    var p = parse.string([4, 5, 6], (x, y) -> x > y);
+    parse.runStream(p, stream.from([0, 1, 2])); // [4, 5, 6]
+    parse.runStream(p, stream.from([0, 7, 9])); // Error!
+
+
+# parse/parse_string
+
+
+
+#parse/parse_eager
