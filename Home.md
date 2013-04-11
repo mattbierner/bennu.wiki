@@ -1,1 +1,2 @@
-Welcome to the parse.js wiki!
+Pages:
+* 1. [API](API) - Documents objects and functions used by parse.js
