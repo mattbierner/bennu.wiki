@@ -1,3 +1,3 @@
 ##Pages
 
-* 1. [API](API) - Documents objects and functions used by parse.js
+* 1. [[API|API]] - Documents objects and functions used by parse.js
