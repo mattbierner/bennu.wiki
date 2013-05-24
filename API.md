@@ -565,7 +565,7 @@ Parser that parses 'open' then 'p' then 'close' and returns result from 'p'.
 ### parse_lang.sepBy(sep, p)
 Parser that consumes 'p' separated by 'sep' zero or more times. Returns Nu stream of results.
 
-    var p = parse_land.sepBy(parse.character(','),
+    var p = parse_lang.sepBy(parse.character(','),
         parse.character('a'));
     parse.run(p, ''); // stream of []
     parse.run(p, 'x'); // stream of []
@@ -575,10 +575,10 @@ Parser that consumes 'p' separated by 'sep' zero or more times. Returns Nu strea
     parse.run(p, 'a,a'); // stream of ['a', 'a']
     parse.run(p, 'a,xyz'); // stream of ['a']
 
-### parse.sepBy1(sep, p)
+### parse_lang.sepBy1(sep, p)
 Parser that consumes 'p' separated by 'sep' one or more times. Returns Nu stream of results.
 
-    var p = parse.sepBy1(parse.character(','),
+    var p = parse_lang.sepBy1(parse.character(','),
         parse.character('a'));
     parse.run(p, ''); // Error!
     parse.run(p, 'x'); // Error!
@@ -660,17 +660,18 @@ Parser that consumes 'p' separated by 'sep' one or more times and ended by 'sep'
 
 
 ### parse_lang.chainl(op, def, p)
-Parser that consumes 'p' zero or more times separated by 'op' and returns result of left associative application of resulting function from 'op' to 'p' values. Return default if 'p' consumed zero times.
+Parser that consumes 'p' zero or more times separated by 'op' and returns result of left associative application of resulting function from 'op' to 'p' values. Return 'def' if 'p' consumed zero times.
 
     var p = parse_lang.chainl(
-        parse.next(parse.character('+'), parse.always((x, y) -> x + y)),
-        0,
-        parse.bind(parse_string.digit, x -> parse.always(parseInt(x))));
-    parse.run(p, ''); // 0
+            parse.next(parse.character('.'), parse.always((x, y) -> [x, y])),
+            [],
+            parse_string.digit));
+    parse.run(p, ''); // []
     parse.run(p, '4'); // 4
-    parse.run(p, 'a'); // 0
-    parse.run(p, '4+a'); // Error, expected digit found 'a'
-    parse.run(p, '4+5+1'); // 10
+    parse.run(p, 'a'); // []
+    parse.run(p, '4.a'); // Error, expected digit found 'a'
+    parse.run(p, '4.5.1'); // [[4, 5], ,1]
+
 
 ### parse_lang.chainl1(op, p)
 Parser that consumes 'p' one or more times separated by 'op' and returns result of left associative application of resulting function from 'op' to 'p' values.
@@ -683,3 +684,29 @@ Parser that consumes 'p' one or more times separated by 'op' and returns result 
     parse.run(p, '4.a'); // Error, expected digit found 'a'
     parse.run(p, '4.5'); // [4, 5]
     parse.run(p, '4.5.1'); // [[4, 5], 1]
+
+
+### parse_lang.chainr(op, def, p)
+Parser that consumes 'p' zero or more times separated by 'op' and returns result of left associative application of resulting function from 'op' to 'p' values. Return 'def' if 'p' consumed zero times.
+
+    var p = parse_lang.chainl(
+            parse.next(parse.character('.'), parse.always((x, y) -> [x, y])),
+            [],
+            parse_string.digit));
+    parse.run(p, ''); // []
+    parse.run(p, '4'); // 4
+    parse.run(p, 'a'); // []
+    parse.run(p, '4.a'); // Error, expected digit found 'a'
+    parse.run(p, '4.5.1'); // [4, [5, ,1]]
+
+### parse_lang.chainr1(op, p)
+Parser that consumes 'p' one or more times separated by 'op' and returns result of right associative application of resulting function from 'op' to 'p' values.
+
+    var p = parse_lang.chainr1(parse.next(parse.character('.'), parse.always((x, y) -> [x, y])),
+            parse_string.digit));
+    parse.run(p, ''); // Error
+    parse.run(p, '4'); // 4
+    parse.run(p, 'a'); // Error
+    parse.run(p, '4.a'); // Error, expected digit found 'a'
+    parse.run(p, '4.5'); // [4, 5]
+    parse.run(p, '4.5.1'); // [4, [5, 1]]
