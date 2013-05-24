@@ -273,12 +273,12 @@ When all fails, returns a MultipleError with all errors from 'choices'.
     parse.run(p, 'z'); // Error! MultipleError
 
 
-### parse.optional(p, [default])
+### parse.optional(default, p)
 Parser consumes 'p' zero or one time. Succeeds with 'default' if 'p' fails. 
 
     var p = parse.next(
         parse.character('a'),
-        parse.optional(parse.character('b'), 'def'));
+        parse.optional('def', parse.character('b')));
     parse.run(p, 'ab'); // b
     parse.run(p, 'a'); // 'def'
     parse.run(p, 'az'); // 'def'
@@ -305,29 +305,6 @@ Parser that consumes 'p' one or more times and succeeds with a Nu stream of resu
     parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
     parse.run(p, 'aabaa); // stream of ['a', 'a'] 
 
-### parse.times(n, p)
-Parser that consumes 'p' exactly n times and succeeds with a Nu stream of results.
-
-    var p = parse.times(2, parse.character('a'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'z'); // Error!
-    parse.run(p, 'a'); // Error!
-    parse.run(p, 'aa'); // stream of ['a', 'a'] 
-    parse.run(p, 'aaaa); // stream of ['a', 'a'] 
-
-
-### parse.betweenTimes(min, max, p)
-Parser that consumes 'p' between 'min' and 'max' times and succeeds with a Nu stream of results.
-
-    var p = parse.betweenTimes(2, 4, parse.character('a'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'z'); // Error!
-    parse.run(p, 'a'); // Error!
-    parse.run(p, 'aa'); // stream of ['a', 'a'] 
-    parse.run(p, 'aaaa); // stream of ['a', 'a', 'a', 'a'] 
-    parse.run(p, 'aaaba); // stream of ['a', 'a', 'a'] 
-    parse.run(p, 'aaaaaa); // stream of ['a', 'a', 'a', 'a'] 
-
 ### parse.sequence(...parsers)
 Parser that parses parsers in order and succeeds with Nu stream of results.
 
@@ -341,10 +318,10 @@ Parser that parses parsers in order and succeeds with Nu stream of results.
     parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
     parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
 
-### parse.consParser(p, q)
+### parse.cons(p, q)
 Parser that cons the result of 'p' onto result of 'q'. 'q' must return a Nu stream.
 
-    var p = parse.consParser(
+    var p = parse.cons(
        parse.character('a'),
        parse.sequence(
           parse.character('b'),
@@ -355,10 +332,10 @@ Parser that cons the result of 'p' onto result of 'q'. 'q' must return a Nu stre
     parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
     parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
 
-### parse.concatParser(p, q)
+### parse.append(p, q)
 Parser that joins the result of 'p' onto result of 'q'. Both 'p' and 'q' must return a Nu stream.
 
-   var p = parse.concatParser(
+   var p = parse.append(
        parse.sequence(
           parse.character('a'),
           parse.character('b'),
@@ -372,45 +349,16 @@ Parser that joins the result of 'p' onto result of 'q'. Both 'p' and 'q' must re
     parse.run(p, 'abcd'); // stream of ['a', 'b', 'c', 'd'] 
     parse.run(p, 'abcdefg'); // stream of ['a', 'b', 'c', 'd'] 
 
-### parse.between(open, close, p)
-Parser that parses 'open' then 'p' then 'close' and returns result from 'p'.
 
-    var p = parse.between(parse.character('['), parse.character(']'),
-       parse.many(parse.character('a')));
-    parse.run(p, ''); // Error!
-    parse.run(p, '['); // Error!
-    parse.run(p, ']'); // Error!
-    parse.run(p, '[]'); // stream of []
-    parse.run(p, '[a]'); // stream of ['a'] 
-    parse.run(p, '[aa'); // Error!
-    parse.run(p, '[aaa]'); // stream of ['a', 'a', 'a'] 
+### parse.eager(p)
+Parser that flattens results of 'p' to array
 
-
-### parse.sepBy(sep, p)
-Parser that consumes 'p' separated by 'sep' zero or more times. Returns Nu stream of results.
-
-    var p = parse.sepBy(parse.character(','),
-        parse.character('a'));
-    parse.run(p, ''); // stream of []
-    parse.run(p, 'x'); // stream of []
-    parse.run(p, ','); // stream of []
-    parse.run(p, 'a'); // stream of ['a']
-    parse.run(p, 'abc'); // stream of ['a'] 
-    parse.run(p, 'a,a'); // stream of ['a', 'a']
-    parse.run(p, 'a,xyz'); // stream of ['a']
-
-### parse.sepBy(sep, p)
-Parser that consumes 'p' separated by 'sep' one or more times. Returns Nu stream of results.
-
-    var p = parse.sepBy(parse.character(','),
-        parse.character('a'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'x'); // Error!
-    parse.run(p, ','); // Error!
-    parse.run(p, 'a'); // stream of ['a']
-    parse.run(p, 'abc'); // stream of ['a'] 
-    parse.run(p, 'a,a'); // stream of ['a', 'a']
-    parse.run(p, 'a,xyz'); // stream of ['a']
+    var p = parse.eager(parse.many(parse.character('a')));
+    parse.run(p, ''); // []
+    parse.run(p, 'z'); // []
+    parse.run(p, 'a'); //  ['a'] 
+    parse.run(p, 'aaa'); //  ['a', 'a', 'a'] 
+    parse.run(p, 'aabaa); //  ['a', 'a'] 
 
 
 ### parse.token(consume, [err])
@@ -441,10 +389,10 @@ When consume succeeds, advanced the input
     parse.run(p, 'b'); // Error!  ExpectError for expected 'a'
 
 
-### parse.anyToken()
+### parse.anyToken
 Parser that consumes any token.
 
-    var p = parse.anyToken();
+    var p = parse.anyToken;
     parse.run(p, ''); // Error! Unexpected eof
     parse.run(p, 'b'); // 'b'
     parse.run(p, 'a'); // 'a'
@@ -562,14 +510,176 @@ Parser that consumes any digit character.
     parse.run(p, '7'); // '7'
 
 
-#parse/parse_eager
-Redefines iterative parser from 'parse' module to return regular javascript arrays instead of streams.
+#parse/parse_lang
+Parsers for language elements
 
 ## Parsers
-### parse_eager.many
-### parse_eager.many1
-### parse_eager.times
-### parse_eager.betweenTimes
-### parse_eager.sequence
-### parse_eager.sepBy
-### parse_eager.sepBy1
+
+### parse_lang.times(n, p)
+Parser that consumes 'p' exactly n times and succeeds with a Nu stream of results.
+
+    var p = parse_lang.times(2, parse.character('a'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'a'); // Error!
+    parse.run(p, 'aa'); // stream of ['a', 'a'] 
+    parse.run(p, 'aaaa); // stream of ['a', 'a'] 
+
+
+### parse_lang.betweenTimes(min, max, p)
+Parser that consumes 'p' between 'min' and 'max' times and succeeds with a Nu stream of results.
+
+    var p = parse_lang.betweenTimes(2, 4, parse.character('a'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'z'); // Error!
+    parse.run(p, 'a'); // Error!
+    parse.run(p, 'aa'); // stream of ['a', 'a'] 
+    parse.run(p, 'aaaa); // stream of ['a', 'a', 'a', 'a'] 
+    parse.run(p, 'aaaba); // stream of ['a', 'a', 'a'] 
+    parse.run(p, 'aaaaaa); // stream of ['a', 'a', 'a', 'a'] 
+
+### parse_lang.then(p, q)
+Parser that consumes 'p' then 'q', returning result from 'p'.
+
+    var p = parse_lang.then(parse.character('a'), parse.character('b'));
+    parse.run(p, 'ab'); // 'a'
+    parse.run(p, 'abc'); // 'a'
+    parse.run(p, 'a'); // Error!
+    parse.run(p, 'aab'); // Error!
+    parse.run(p, 'ba'); // Error!
+
+### parse_lang.between(open, close, p)
+Parser that parses 'open' then 'p' then 'close' and returns result from 'p'.
+
+    var p = parse_lang.between(parse.character('['), parse.character(']'),
+       parse.many(parse.character('a')));
+    parse.run(p, ''); // Error!
+    parse.run(p, '['); // Error!
+    parse.run(p, ']'); // Error!
+    parse.run(p, '[]'); // stream of []
+    parse.run(p, '[a]'); // stream of ['a'] 
+    parse.run(p, '[aa'); // Error!
+    parse.run(p, '[aaa]'); // stream of ['a', 'a', 'a'] 
+
+
+### parse_lang.sepBy(sep, p)
+Parser that consumes 'p' separated by 'sep' zero or more times. Returns Nu stream of results.
+
+    var p = parse_land.sepBy(parse.character(','),
+        parse.character('a'));
+    parse.run(p, ''); // stream of []
+    parse.run(p, 'x'); // stream of []
+    parse.run(p, ','); // stream of []
+    parse.run(p, 'a'); // stream of ['a']
+    parse.run(p, 'abc'); // stream of ['a'] 
+    parse.run(p, 'a,a'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // stream of ['a']
+
+### parse.sepBy1(sep, p)
+Parser that consumes 'p' separated by 'sep' one or more times. Returns Nu stream of results.
+
+    var p = parse.sepBy1(parse.character(','),
+        parse.character('a'));
+    parse.run(p, ''); // Error!
+    parse.run(p, 'x'); // Error!
+    parse.run(p, ','); // Error!
+    parse.run(p, 'a'); // stream of ['a']
+    parse.run(p, 'abc'); // stream of ['a'] 
+    parse.run(p, 'a,a'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // stream of ['a']
+
+### parse_lang.sepEndBy(sep, p)
+Parser that consumes 'p' separated by 'sep' zero or more times and optional ended by end. Returns Nu stream of results from 'p'.
+
+    var p = parse.then(
+        parse_lang.sepEndBy(parse.character(','),
+            parse.character('a')),
+        parse.eof());
+    parse.run(p, ''); // stream of []
+    parse.run(p, 'x'); // Error, expected elf
+    parse.run(p, ','); // stream of []
+    parse.run(p, 'a'); // stream of ['a']
+    parse.run(p, 'a,'); // stream of ['a']
+    parse.run(p, 'abc'); // Error, expected eof after consuming 'a'
+    parse.run(p, 'a,a'); // stream of ['a', 'a']
+    parse.run(p, 'a,a,'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // Error, expected eof after consuming 'a,'
+
+### parse.sepBy1(sep, p)
+Parser that consumes 'p' separated by 'sep' one or more times. Returns Nu stream of results.
+
+    var p = parse.then(
+        parse_lang.sepEndBy1(parse.character(','),
+            parse.character('a')),
+        parse.eof());
+    parse.run(p, ''); //Error
+    parse.run(p, 'x'); // Error
+    parse.run(p, ','); // Error
+    parse.run(p, 'a'); // stream of ['a']
+    parse.run(p, 'a,'); // stream of ['a']
+    parse.run(p, 'abc'); // Error, expected eof after consuming 'a'
+    parse.run(p, 'a,a'); // stream of ['a', 'a']
+    parse.run(p, 'a,a,'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // Error, expected eof after consuming 'a,'
+
+
+### parse_lang.endBy(sep, p)
+Parser that consumes 'p' separated by 'sep' zero or more times and ended by 'sep'. Returns Nu stream of results from 'p'.
+
+    var p = parse.then(
+        parse_lang.endBy(parse.character(','),
+            parse.character('a')),
+        parse.eof());
+    parse.run(p, ''); // Error
+    parse.run(p, 'x'); // Error
+    parse.run(p, ','); // Stream of []
+    parse.run(p, 'a'); // Error, expected ending ',' after consuming 'a'
+    parse.run(p, 'a,'); // stream of ['a']
+    parse.run(p, 'abc'); // Error, expected ',' after consuming 'a'
+    parse.run(p, 'a,a'); //  Error, expected ending ',' after consuming 'a'
+    parse.run(p, 'a,a,'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // Error, expected eof after consuming 'a,'
+
+
+### parse_lang.endBy1(sep, p)
+Parser that consumes 'p' separated by 'sep' one or more times and ended by 'sep'. Returns Nu stream of results from 'p'.
+
+    var p = parse.then(
+        parse_lang.endBy1(parse.character(','),
+            parse.character('a')),
+        parse.eof());
+    parse.run(p, ''); //Error
+    parse.run(p, 'x'); // Error
+    parse.run(p, ','); // Error
+    parse.run(p, 'a'); // Error, expected ending ',' after consuming 'a'
+    parse.run(p, 'a,'); // stream of ['a']
+    parse.run(p, 'abc'); // Error, expected ',' after consuming 'a'
+    parse.run(p, 'a,a'); //  Error, expected ending ',' after consuming 'a'
+    parse.run(p, 'a,a,'); // stream of ['a', 'a']
+    parse.run(p, 'a,xyz'); // Error, expected eof after consuming 'a,'
+
+
+### parse_lang.chainl(op, def, p)
+Parser that consumes 'p' zero or more times separated by 'op' and returns result of left associative application of resulting function from 'op' to 'p' values. Return default if 'p' consumed zero times.
+
+    var p = parse_lang.chainl(
+        parse.next(parse.character('+'), parse.always((x, y) -> x + y)),
+        0,
+        parse.bind(parse_string.digit, x -> parse.always(parseInt(x))));
+    parse.run(p, ''); // 0
+    parse.run(p, '4'); // 4
+    parse.run(p, 'a'); // 0
+    parse.run(p, '4+a'); // Error, expected digit found 'a'
+    parse.run(p, '4+5+1'); // 10
+
+### parse_lang.chainl1(op, p)
+Parser that consumes 'p' one or more times separated by 'op' and returns result of left associative application of resulting function from 'op' to 'p' values.
+
+    var p = parse_lang.chainl1(parse.next(parse.character('.'), parse.always((x, y) -> [x, y])),
+            parse_string.digit));
+    parse.run(p, ''); // Error
+    parse.run(p, '4'); // 4
+    parse.run(p, 'a'); // Error
+    parse.run(p, '4.a'); // Error, expected digit found 'a'
+    parse.run(p, '4.5'); // [4, 5]
+    parse.run(p, '4.5.1'); // [[4, 5], 1]
