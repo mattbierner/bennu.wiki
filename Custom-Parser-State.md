@@ -3,9 +3,6 @@ For most use cases, the default parser state object, 'parse.ParserState' works f
 ## Parser State Object API
 All custom parser state functions must be side effect free and referentially transparent. State objects must be immutable.
 
-### customParserState.eq(otherState)
-Is this state equal to 'otherState'?
-
 ### customParserState.next(tok)
 For consumed token 'tok', return the next parserState.
 
