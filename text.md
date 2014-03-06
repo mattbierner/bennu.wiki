@@ -15,7 +15,7 @@ strings before comparing them.
     var p = parse_text.character('1');
     parse.run(p, stream.from[1, 2, 3]); // 1
 
-#### parse_text.characters(chars)
+#### parse_text.oneOf(chars)
 Parser that consumes any character in `chars`.
 
 ```
