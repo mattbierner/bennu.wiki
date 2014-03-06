@@ -32,7 +32,6 @@ parse.runStream(
 Run parser `p` with 'state'. This is used if you have a custom parser state. Returns success results, throws error results. 
 
 ```
-
 parse.runState(
     parse_text.string('ab'),
     new parse.ParserState(
@@ -81,7 +80,7 @@ Same as `parse.parse` but takes and stream `s` as input.
 Same as `parse.runState` but takes an explicit parser state `state`.
 
 
-## Basic Parser
+## Basic Parsers
 
 ### parse.always(x)
 Parser that always succeeds with 'x'.
@@ -123,70 +122,62 @@ If 'msg' is not specified, fails with 'UnknownError'. Otherwise, fails with 'Par
     parse.run(parse.never('Error'), 'abc'); // throws ParserError with error message "Error"
 
 ## Sequencing
-
-
-## State 
-### parse.getParserState
-Succeeds with parse state.
-```
-parse.run(
-
-
-### parse.setParserState(s)
-Sets the parser state to `s`. Succeeds with `s`.
-
-### parse.modifyParserState(f)
-Modify the state using function f, succeeding the result and setting the state to be the result.
-
-### parse.extract(f)
-Parser that extracts a value from the parser state by calling function 'f' called with state.
-
-### parse.getState
-Succeeds with user state 
-
-### parse.setState(s)
-Sets the user state to s. Succeeds with s.
-
-### parse.modifyState(f)
-Modify the users state using function f, succeeding the result and setting the state to be the result.
-
-### parse.getPosition
-Get the current position.
-
-### parse.setPosition(pos)
-Set the current position.
-
-### parse.getInput
-Get the current input.
-
-### parse.setInput(input)
-Set the current input.
-
 ### parse.next(p, q)
-Parser that consumes 'p' then 'q'. Returns result from 'q'
+Consumes 'p' then 'q'. Returns result from 'q'
 
-    var p = parse.next(parse_text.character('a'), parse_text.character('b'));
-    parse.run(p, 'ab'); // b 
-    parse.run(p, 'abc'); // b
-    parse.run(p, 'a'); // Error!
-    parse.run(p, 'aab'); // Error!
-    parse.run(p, 'ba'); // Error!
+```
+var p = parse.next(
+    parse_text.character('a'),
+    parse_text.character('b'));
 
-### parse.sequencea(parsers)
+parse.run(p, 'ab'); // b 
+parse.run(p, 'abc'); // b
+parse.run(p, 'a'); // Error!
+parse.run(p, 'aab'); // Error!
+parse.run(p, 'ba'); // Error!
+
+// If `p` fails, `q` is never run.
+var p = parse.next(
+    parse.never(),
+    parse_text.character('b'));
+
+parse.run(p, 'b'); // Error
+parse.run(p, ''); // Error
+```
+
+### parse.sequence(...parsers)
 Parser that consumes each element of `parsers` in order, returning the last result. 
 
     var p = parse.sequence(
         parse_text.character('a'),
         parse_text.character('b'),
         parse_text.character('c'));
+
     parse.run(p, 'a'); // Error, expected b
     parse.run(p, 'ab'); // Error expected c
-    parse.run(p, 'c'); // c
+    parse.run(p, 'abc'); // c
+    parse.run(p, 'abcd'); // c
 
-### parse.sequencea(...parsers)
-Same as `parse.sequencea` but gets parsers from arguments array.
+### parse.sequencea(parsers)
+Same as `parse.sequence` but gets parsers from arguments array.
 
+    var p = parse.sequencea(['a', 'b', 'c'].map(parse_text.character));
 
+    parse.run(p, 'a'); // Error, expected b
+    parse.run(p, 'ab'); // Error expected c
+    parse.run(p, 'abc'); // c
+
+### parse.sequences(parsers)
+Same as `parse.sequence` but get parsers from a stream of parsers `parser`. This allows parsing infinite lazy sequences of parsers.
+
+```
+var tenA = parse.sequences(
+    stream.repeat(10, parse_text.character('a'));
+
+parse.run(tenA, 'aaaaaaaaaaaa'); // a
+```
+
+## Choice
 ### parse.either(p, q)
 Parser that succeeds with either 'p' or 'q'. Attempts 'p' first and if 'p' fails attempts 'q'
 
@@ -195,6 +186,7 @@ If both fail, fails with a MultipleError with errors from 'p' and 'q'.
     var p = parse.either(
         parse_text.character('a'),
         parse_text.character('b'));
+
     parse.run(p, 'a'); // a 
     parse.run(p, 'b'); // b
     parse.run(p, 'c'); // Error! MultipleError
@@ -215,7 +207,7 @@ If both fail, fails with a MultipleError with errors from 'p' and 'q'.
 ### parse.attempt(p)
 Parser that attempts to parse 'p' and can backtrack if needed. 
 
-Useful with either parsers
+Useful with `either` parsers
 
     // Modified example from 'parse.either'
     var p = parse.either(
@@ -225,12 +217,30 @@ Useful with either parsers
         parse.next(
             parse_text.character('a'),
             parse_text.character('c')));
+
     parse.run(p, 'ab'); // b
     parse.run(p, 'ac'); // c
     parse.run(p, 'z'); // Error! MultipleError 
 
-### parse.choicea(choices)
-Parser that attempts a variable number of parser in order until one succeeds or all fail.
+### parse.look(p)
+Parse `p`, but don't consume any input if it succeeds. Returns results from `p`. This is the same as Parsec's `lookahead`
+
+```
+var p = parse.sequence(
+    parse_text.character('a'),
+    parse.look(parse_text.character('b')));
+
+parse.run(p, 'ab'); 'b'
+parse.run(p, 'ax'); Error
+parse.run(p, 'a'); Error
+
+// When look succeeds, it consumes no input
+parse.run(parse.next(p, parse.anyToken), 'ab'); 'b'
+```
+
+
+### parse.choice(...choices)
+Attempts a variable number of parser in order until one succeeds or all fail. Returns result of first to succeed.
 
 When all fails, returns a MultipleError with all errors from 'choices'.
 
@@ -243,23 +253,29 @@ When all fails, returns a MultipleError with all errors from 'choices'.
     parse.run(p, 'c'); // c
     parse.run(p, 'z'); // Error! MultipleError
 
-### parse.choice(...choices)
-Same as `parse.choicea` but gets parsers from arguments.
+### parse.choicea(choices)
+Same as `choice`, but gets choices from array:
+
+```
+var p = parse.choicea(['a', 'b', 'c'].map(parse_text.character));
+
+parse.run(p, 'a'); // a
+parse.run(p, 'b'); // b
+parse.run(p, 'c'); // c
+parse.run(p, 'z'); // Error! MultipleError
+```
 
 ### parse.optional(default, p)
-Parser consumes 'p' zero or one time. Succeeds with 'default' if 'p' fails. 
+Parser `p` once, or return `default` if `p` fails. 
 
-    var p = parse.next(
-        parse_text.character('a'),
-        parse.optional('def', parse_text.character('b')));
-    parse.run(p, 'ab'); // b
-    parse.run(p, 'a'); // 'def'
-    parse.run(p, 'az'); // 'def'
-    parse.run(p, 'b'); // Error!
+    var p = parse.optional('def', parse_text.character('b'));
+    parse.run(p, 'b'); // b
+    parse.run(p, ''); // 'def'
+    parse.run(p, 'z'); // 'def'
 
-
+## Enumeration
 ### parse.many(p)
-Parser that consumes 'p' zero or more times and succeeds with a Nu stream of results.
+Consumes 'p' zero or more times and succeeds with a Nu stream of results.
 
     var p = parse.many(parse_text.character('a'));
     parse.run(p, ''); // empty stream 
@@ -277,19 +293,6 @@ Parser that consumes 'p' one or more times and succeeds with a Nu stream of resu
     parse.run(p, 'a'); // stream of ['a'] 
     parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
     parse.run(p, 'aabaa); // stream of ['a', 'a'] 
-
-### parse.sequence(...parsers)
-Parser that parses parsers in order and succeeds with Nu stream of results.
-
-    var p = parse.sequence(
-        parse_text.character('a'),
-        parse_text.character('b'),
-        parse_text.character('c'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'z'); // Error!
-    parse.run(p, 'ab'); // Error!
-    parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
-    parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
 
 ### parse.cons(p, q)
 Parser that cons the result of 'p' onto result of 'q'. 'q' must return a Nu stream.
@@ -322,12 +325,18 @@ Parser that joins the result of 'p' onto result of 'q'. Both 'p' and 'q' must re
     parse.run(p, 'abcd'); // stream of ['a', 'b', 'c', 'd'] 
     parse.run(p, 'abcdefg'); // stream of ['a', 'b', 'c', 'd'] 
 
-### parse.enumerationa(parsers)
-Consume array `parsers` in order, building a stream of results.
+### parse.enumeration(...parsers)
+Consume `parsers` in order, building a stream of results.
 
-    var p = parse.enumeration(parse_text.character('a'), parse_text.character('b'))
+    var p = parse.enumeration
+        parse_text.character('a'),
+        parse_text.character('b'))
     parse.run(p, 'ab'); // stream of ['a', 'b'] 
     parse.run(p, 'ax'); // Error, expected b found x. No backtracking
+
+
+### parse.enumerationa(parsers)
+Same as `parse.enumeration` but get parser from Array `parsers`
 
 ### parse.eager(p)
 Parser that flattens results of 'p' to array
@@ -340,11 +349,24 @@ Parser that flattens results of 'p' to array
     parse.run(p, 'aabaa); //  ['a', 'a'] 
 
 
+### parse.binds(p, f)
+Same operation as bind, but 'p' succeeds with a Nu stream and 'f' is called with stream values as arguments.
+
+    var seq = parse.enumeration(parse.always(1), parse.always(2));
+
+    var p = parse.binds(seq, \x y -> parse.always(x + y));
+    parse.run(p, ''); // 3
+    
+    var err = parse.binds(parse.never(), \x, y -> parse.always(x + y));
+    parse.run(p, ''); // throws UnknownError, 'f' never called.
+
+
+## Tokens
 ### parse.token(consume, [err])
 Parser that consumes a single item from the head of input if 'consume' returns true for that item.
 Fails to consume input if consume is false or input is empty. 
 
-When consume succeeds, advanced the input
+When `consume` succeeds, advanced the input
 
 'err' is called to get the error object when 'consume' fails. Defaults to returning an UnexpectError
 
@@ -376,24 +398,102 @@ Parser that consumes any token.
     parse.run(p, 'b'); // 'b'
     parse.run(p, 'a'); // 'a'
 
-# parse/parse_text
-Parsers for working specifically with string data. Assume stream input. Provide better error messages and more flexibility vs regular parsers.
 
-## Parsers
+## State Interaction
+### parse.getParserState
+Succeeds with the current parse state.
 
-### parse_text.character(c)
-Parser that consumes character 'c'. Does a string equality compare, converting both 'c' and found value to
-strings before comparing them.
+```
+parse.run(
+     parse.next(
+          parse_text.character('a'),
+          parse.getParserState),
+     'abc'); // returns a ParserState(Position(1), input, ud)
+```
 
-    var p = parse_text.character('a');
-    parse.run(p, ''); // Error! UnexpectError eof
-    parse.run(p, 'b'); // Error! ExpectError expected 'a' found 'b'
-    parse.run(p, 'a'); // 'a'
-    parse.run(p, 'abc'); // 'a'
+### parse.setParserState(s)
+Sets the parser state to `s`. Succeeds with `s`.
 
-    var p = parse_text.character('1');
-    parse.run(p, stream.from[1, 2, 3]); // 1
+### parse.modifyParserState(f)
+Modify the state using function `f`, succeeding the result and setting the state to be the result.
+```
+parse.run(
+     parse.modifyParserState(\s ->
+           s.setPosition(parse.Position.initial)),
+     'abc'); // returns the parserState
+```
 
+### parse.extract(f)
+Parser that extracts a value from the parser state by calling function 'f' called with state.
+
+### parse.getState
+Succeeds with user state.
+
+parse.run(
+    parse.getState,
+    "abc",
+    'user state'); // returns 'user state'
+
+### parse.setState(s)
+Sets the user state to `s`. Succeeds with `s`.
+
+```
+parse.run(
+    parse.setState('new user state'),
+    "abc",
+    'user state'); // returns 'new user state'
+```
+
+### parse.modifyState(f)
+Modify the users state using function f, succeeding the result and setting the state to be the result.
+
+```
+parse.run(
+    parse.sequence(
+         parse.modifyState(\x -> x + 10),
+         parse.modifyState(\x -> x / 2),
+         parse.getUserState)
+    "abc",
+    0); // returns 5
+```
+
+### parse.getPosition
+Get the current position.
+
+```
+parse.run(
+    parse.next(
+         parse_text.character('a'),
+         parse.getPosition)
+    "abc"); // returns Position(1)
+```
+
+### parse.setPosition(pos)
+Set the current position.
+
+### parse.getInput
+Get the current input. This returns the stream of remaining input.
+
+```
+parse.run(
+    parse.next(
+         parse_text.character('a'),
+         parse.bind(parse.getInput, \inputStream ->
+              always(stream.toArray(inputStream)))
+    "abc"); // returns ['b', 'c']
+```
+
+### parse.setInput(input)
+Set the current input to the stream `input`. Parsing continues on new input.
+
+```
+parse.run(
+    parse.sequence(
+         parse_text.character('a'),
+         parse.setInput(stream.NIL),
+         parse_text.character('b'))
+    "abc"); // throws error, found eof expected 'b'
+```
 ## Objects
 
 ### parse.Position
