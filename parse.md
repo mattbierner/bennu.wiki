@@ -1,7 +1,7 @@
 ## Running
 Running a parser to extract the success or failure result.
 
-### parse.run(p, input, [userData])
+#### parse.run(p, input, [userData])
 Run parser `p` against array like object 'input'. Returns success results, throws error results.
 
 ```
