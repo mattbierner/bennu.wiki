@@ -19,13 +19,25 @@ strings before comparing them.
 Parser that consumes any character in `chars`.
 
 ```
-var p = parse_text.characters('abc');
+var p = parse_text.oneOf('abc');
 
 parse.run(p, ''); // Error! UnexpectError eof
 parse.run(p, 'b'); // 'b'
 parse.run(p, 'a'); // 'a'
 parse.run(p, 'abc'); // 'a'
-parse.run(p, z); // Error!
+parse.run(p, 'z'); // Error!
+```
+
+## parse_text.noneOf(chars)
+Parser that consumes any character except those in `chars`.
+
+```
+var p = parse_text.noneOf('abc');
+
+parse.run(p, ''); // Error! Unexpected eof
+parse.run(p, 'x'); // 'x'
+parse.run(p, 'a'); // Error!
+parse.run(p, 'c'); // Error
 ```
 
 ### parse_text.string(str)
