@@ -532,32 +532,17 @@ and now 'b' correctly references itself.
 
 
 #### parse.label(name, impl)
-Create a parser with display name 'name' and implementation 'impl'.
+Create a parser with display name `name' and implementation `impl`. Display names help with debugging.
 
-Display names help with debugging.
-
-Also attaches a unique id for memoization. Any parser to be memoized must be
-created using 'parse.Parser' or supply an unique id.
-
-
-#### parse.RecParser(name, def)
-Create a recursivly defined named parser.
-
-Just shorthand for:
-
-    parse.Parser(name, ref(def));
 
 
 ## Errors
-
 #### ParserError(msg)
 Error for an error with a parser.
-
 
 #### ParseError(pos, msg)
 Base parse.js error for an error during parsing. An error for parse position 'pos' with message
 'msg'.
-
 
 #### MultipleError(...errors)
 Merges one or more 'ParserError' into a single error.
@@ -568,7 +553,6 @@ Position is the position of the first error. Message is combined messages from
 #### UnknownError(pos)
 ParseError at position 'pos' when the cause is unknown.
 
-
 #### UnexpectError(pos, unexpected)
 ParseError when an unexpected token 'unexpected' is encountered at position 'pos'.
 
@@ -578,3 +562,4 @@ ParseError when an unexpected token 'found' is encountered at position 'pos' whe
 'expected was expected'.
 
 [fl] : https://github.com/fantasyland/fantasy-land
+[nu] : https://github.com/mattbierner/nu
