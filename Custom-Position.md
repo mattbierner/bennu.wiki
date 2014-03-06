@@ -3,8 +3,8 @@ Position objects track the current position in the input stream. The default Pos
 ## Custom Position API
 All custom position functions must be side effect free and referentially transparent. Positions must be immutable.
 
-### customPosition.increment(tok)
-Return the next position having consuming token 'tok'.
+### customPosition.increment(tok, restOfInput)
+Return the next position having consuming token 'tok', with remaining input `restOfInput`.
 
 ### customPosition.compare(otherPos)
 Compares this position to 'otherPosition'.
