@@ -1,5 +1,11 @@
-##Pages
+## Modules
+* [[parse|parse]] - Core parsers and functionality.
+* [[lang|lang]] - Language parser combinators type parsers.
+* [[text|text]] - Parsers for parsing text.
+* [[incremental|incremental]] - Running parsers incrementally.
 
-* 1. [[API|API]] - Documents objects and functions used by parse.js
-* 2. [[Custom Parser State|Custom-Parser-State]] - API for custom parser state objects
-* 3. [[Custom Position|Custom-Position]] - API for custom position objects
+
+## Other Pages
+
+* [[Custom Parser State|Custom-Parser-State]] - API for custom parser state objects
+* [[Custom Position|Custom-Position]] - API for custom position objects
