@@ -4,8 +4,9 @@
 * [[text|text]] - Parsers for parsing text.
 * [[incremental|incremental]] - Running parsers incrementally.
 
-
-## Other Pages
+## API
 
 * [[Custom Parser State|Custom-Parser-State]] - API for custom parser state objects
 * [[Custom Position|Custom-Position]] - API for custom position objects
+
+## Links
