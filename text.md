@@ -28,7 +28,7 @@ parse.run(p, 'abc'); // 'a'
 parse.run(p, 'z'); // Error!
 ```
 
-## parse_text.noneOf(chars)
+#### parse_text.noneOf(chars)
 Parser that consumes any character except those in `chars`.
 
 ```
@@ -40,7 +40,7 @@ parse.run(p, 'a'); // Error!
 parse.run(p, 'c'); // Error
 ```
 
-### parse_text.string(str)
+#### parse_text.string(str)
 Parser that consumes string 'str'. Does a string equality compare, converting characters of 'str' and found value to strings before comparing them.
 
     var p = parse_text.string('abc');
@@ -50,7 +50,7 @@ Parser that consumes string 'str'. Does a string equality compare, converting ch
     parse.run(p, 'abc'); // 'abc'
     parse.run(p, 'abcdef'); // 'abc'
 
-### parse_text.trie(strs)
+#### parse_text.trie(strs)
 Parser that constructs a trie parser for an array of strings 'strs'. This has the same behavior as a choice parser of 'strs', but for large arrays with overlaps, will be more efficient.
 
     var p = parse_text.trie(['ab', 'abc', 'abd']);
