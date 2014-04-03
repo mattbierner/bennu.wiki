@@ -289,43 +289,51 @@ Consumes 'p' zero or more times and succeeds with a Nu stream of results.
 #### parse.many1(p)
 Parser that consumes 'p' one or more times and succeeds with a Nu stream of results.
 
-    var p = parse.many1(parse_text.character('a'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'z'); // Error!
-    parse.run(p, 'a'); // stream of ['a'] 
-    parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
-    parse.run(p, 'aabaa); // stream of ['a', 'a'] 
+```
+var p = parse.many1(parse_text.character('a'));
+parse.run(p, ''); // Error!
+parse.run(p, 'z'); // Error!
+parse.run(p, 'a'); // stream of ['a'] 
+parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
+parse.run(p, 'aabaa); // stream of ['a', 'a'] 
+```
 
 #### parse.cons(p, q)
 Parser that cons the result of 'p' onto result of 'q'. 'q' must return a Nu stream.
 
-    var p = parse.cons(
-       parse_text.character('a'),
-       parse.sequence(
-          parse_text.character('b'),
-          parse_text.character('c'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'z'); // Error!
-    parse.run(p, 'ab'); // Error!
-    parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
-    parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
+````
+var p = parse.cons(
+   parse_text.character('a'),
+   parse.enumeration(
+      parse_text.character('b'),
+      parse_text.character('c'));
+
+parse.run(p, ''); // Error!
+parse.run(p, 'z'); // Error!
+parse.run(p, 'ab'); // Error!
+parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
+parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
+````
 
 #### parse.append(p, q)
 Parser that joins the result of 'p' onto result of 'q'. Both 'p' and 'q' must return a Nu stream.
 
-   var p = parse.append(
-       parse.sequence(
-          parse_text.character('a'),
-          parse_text.character('b'),
-       parse.sequence(
-          parse_text.character('c'),
-          parse_text.character('d'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'z'); // Error!
-    parse.run(p, 'ab'); // Error!
-    parse.run(p, 'abc'); // Error!
-    parse.run(p, 'abcd'); // stream of ['a', 'b', 'c', 'd'] 
-    parse.run(p, 'abcdefg'); // stream of ['a', 'b', 'c', 'd'] 
+````
+var p = parse.append(
+   parse.enumeration(
+      parse_text.character('a'),
+      parse_text.character('b'),
+   parse.enumeration(
+      parse_text.character('c'),
+      parse_text.character('d'));
+
+parse.run(p, ''); // Error!
+parse.run(p, 'z'); // Error!
+parse.run(p, 'ab'); // Error!
+parse.run(p, 'abc'); // Error!
+parse.run(p, 'abcd'); // stream of ['a', 'b', 'c', 'd'] 
+parse.run(p, 'abcdefg'); // stream of ['a', 'b', 'c', 'd'] 
+````
 
 #### parse.enumeration(...parsers)
 Consume `parsers` in order, building a stream of results.
