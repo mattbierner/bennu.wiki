@@ -542,7 +542,7 @@ and now 'b' correctly references itself.
 
 
 #### parse.label(name, impl)
-Create a parser with display name `name' and implementation `impl`. Display names help with debugging.
+Create a parser with display name `name` and implementation `impl`. Display names help with debugging.
 
 
 
