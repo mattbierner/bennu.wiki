@@ -28,7 +28,7 @@ Start parsing `p` incrementally with a custom user state. Returns a paused compu
 ```
 var c = parseInc(
     eager <| time(2, character('a')),
-    null
+    null,
     \x -> console.log("suc" + x),
     \x -> console.log("error" + x));
 
