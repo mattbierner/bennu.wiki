@@ -43,7 +43,7 @@ finish c3; // 'aa';
 ```
 
 #### parserIncState(p, state, ok, err)
-State parsing `p` incrementally with a custom state and completions.
+Start parsing `p` incrementally with a custom state and completions.
 
 ## Feed
 
