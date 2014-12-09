@@ -3,7 +3,7 @@ Parsers for language elements
 ## Iterative
 
 #### `parse_lang.times(n, p)`
-Parser that consumes `p` exactly n times and succeeds with a [Nu][nu] stream of results.
+Parser that consumes `p` exactly `n` times and succeeds with a [Nu][nu] stream of results.
 
 ```javascript
 var p = parse_lang.times(2, parse_text.character('a'));
