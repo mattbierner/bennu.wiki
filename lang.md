@@ -243,4 +243,4 @@ parse.run(p, '4.5.1'); // [4, [5, 1]]
 
 
 
-[nu]: http://mattbierner.github.io/nu/
+[nu]: https://github.com/mattbierner/nu
