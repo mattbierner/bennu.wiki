@@ -28,10 +28,10 @@ parse.run(p, 'aaaba); // stream of ['a', 'a', 'a']
 parse.run(p, 'aaaaaa); // stream of ['a', 'a', 'a', 'a'] 
 ```
 
-## Sequencing
+## Order
 
 #### `parse_lang.then(p, q)`
-Parser that consumes `p` then 'q', returning result from `p`.
+Parser that consumes `p` then `q`, returning result from `p`.
 
 ```javascript
 var p = parse_lang.then(
