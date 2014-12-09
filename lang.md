@@ -23,9 +23,9 @@ parse.run(p, ''); // Error!
 parse.run(p, 'z'); // Error!
 parse.run(p, 'a'); // Error!
 parse.run(p, 'aa'); // stream of ['a', 'a'] 
-parse.run(p, 'aaaa); // stream of ['a', 'a', 'a', 'a'] 
-parse.run(p, 'aaaba); // stream of ['a', 'a', 'a'] 
-parse.run(p, 'aaaaaa); // stream of ['a', 'a', 'a', 'a'] 
+parse.run(p, 'aaaa'); // stream of ['a', 'a', 'a', 'a'] 
+parse.run(p, 'aaaba'); // stream of ['a', 'a', 'a'] 
+parse.run(p, 'aaaaaa'); // stream of ['a', 'a', 'a', 'a'] 
 ```
 
 ## Order
