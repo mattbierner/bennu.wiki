@@ -14,6 +14,10 @@
 
 [[lang|lang]] - More complex combinators useful for parsing languages.
 
+  * [[Iterative|lang#iterative]] - Combinators that run a parser a set number of times.
+  * [[Order|lang#order]] - Combinators that run parses in order. Includes parsing things like lists.
+  * [[Chain|lang#chain]] - Chain combinators.
+
 [[text|text]] - Parsers for text.
 
 [[incremental|incremental]] - Running parsers incrementally.
