@@ -1,7 +1,7 @@
 ## Modules
 [[parse|parse]] - Core parsers and functionality.
   * [[Running Parsers|parse#running]] Operations to run a parser.
-  * [[Basic Parser|parse#basic-parsers]] The four basic parsers from which all of Bennu's functionality is built.
+  * [[Basic Parsers|parse#basic-parsers]] The four basic parsers from which all of Bennu's functionality is built.
   * [[Parser State Operations|State]] User data and parser state.
 
 [[lang|lang]] - Language parser combinators.
