@@ -306,20 +306,25 @@ parse.run(p, 'z'); // 'def'
 
 
 ## Enumeration
-#### parse.many(p)
-Consumes 'p' zero or more times and succeeds with a Nu stream of results.
 
-    var p = parse.many(parse_text.character('a'));
-    parse.run(p, ''); // empty stream 
-    parse.run(p, 'z'); // empty stream
-    parse.run(p, 'a'); // stream of ['a'] 
-    parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
-    parse.run(p, 'aabaa); // stream of ['a', 'a'] 
+#### `parse.many(p)`
+Consumes `p` zero or more times and succeeds with a [Nu][nu] stream of results.
 
-#### parse.many1(p)
-Parser that consumes 'p' one or more times and succeeds with a Nu stream of results.
+It is a `ParserError` to run `many` with a parser the succeeds but consumes no input.
 
+```javascript
+var p = parse.many(parse_text.character('a'));
+parse.run(p, ''); // empty stream 
+parse.run(p, 'z'); // empty stream
+parse.run(p, 'a'); // stream of ['a'] 
+parse.run(p, 'aaa'); // stream of ['a', 'a', 'a'] 
+parse.run(p, 'aabaa); // stream of ['a', 'a'] 
 ```
+
+#### `parse.many1(p)`
+Parser that consumes `p` one or more times and succeeds with a [Nu][nu] stream of results.
+
+```javascript
 var p = parse.many1(parse_text.character('a'));
 parse.run(p, ''); // Error!
 parse.run(p, 'z'); // Error!
@@ -328,10 +333,10 @@ parse.run(p, 'aaa'); // stream of ['a', 'a', 'a']
 parse.run(p, 'aabaa); // stream of ['a', 'a'] 
 ```
 
-#### parse.cons(p, q)
-Parser that cons the result of 'p' onto result of 'q'. 'q' must return a Nu stream.
+#### `parse.cons(p, q)`
+Parser that cons the result of `p` onto result of `q`. `q` must return a [Nu][nu] stream.
 
-````
+```javascript
 var p = parse.cons(
    parse_text.character('a'),
    parse.enumeration(
@@ -343,12 +348,12 @@ parse.run(p, 'z'); // Error!
 parse.run(p, 'ab'); // Error!
 parse.run(p, 'abc'); // stream of ['a', 'b', 'c'] 
 parse.run(p, 'abcxyz'); // stream of ['a', 'b', 'c'] 
-````
+```
 
-#### parse.append(p, q)
-Parser that joins the result of 'p' onto result of 'q'. Both 'p' and 'q' must return a Nu stream.
+#### `parse.append(p, q)`
+Parser that joins the result of `p` onto result of `q`. Both `p` and `q` must return [Nu][nu] streams.
 
-````
+```javascript
 var p = parse.append(
    parse.enumeration(
       parse_text.character('a'),
@@ -363,42 +368,50 @@ parse.run(p, 'ab'); // Error!
 parse.run(p, 'abc'); // Error!
 parse.run(p, 'abcd'); // stream of ['a', 'b', 'c', 'd'] 
 parse.run(p, 'abcdefg'); // stream of ['a', 'b', 'c', 'd'] 
-````
+```
 
-#### parse.enumeration(...parsers)
-Consume `parsers` in order, building a stream of results.
+#### `parse.enumeration(...parsers)`
+Consume `parsers` in order, building a [Nu][nu] stream of results.
 
-    var p = parse.enumeration
-        parse_text.character('a'),
-        parse_text.character('b'))
-    parse.run(p, 'ab'); // stream of ['a', 'b'] 
-    parse.run(p, 'ax'); // Error, expected b found x. No backtracking
+```javascript
+var p = parse.enumeration
+    parse_text.character('a'),
+    parse_text.character('b'));
+        
+parse.run(p, 'ab'); // stream of ['a', 'b'] 
+parse.run(p, 'ax'); // Error, expected b found x. No backtracking
+```
 
+#### `parse.enumerationa(parsers)`
+Same as `parse.enumeration` but takes `parsers` an array.
 
-#### parse.enumerationa(parsers)
-Same as `parse.enumeration` but get parser from Array `parsers`
+#### `parse.enumerations(parsers)`
+Same as `parse.enumeration` but takes `parsers` as a potentially infinite [Nu][nu] stream.
 
-#### parse.eager(p)
-Parser that flattens results of 'p' to array
+#### `parse.eager(p)`
+Flattens the results of `p` to a Javascript array.
 
-    var p = parse.eager(parse.many(parse_text.character('a')));
-    parse.run(p, ''); // []
-    parse.run(p, 'z'); // []
-    parse.run(p, 'a'); //  ['a'] 
-    parse.run(p, 'aaa'); //  ['a', 'a', 'a'] 
-    parse.run(p, 'aabaa); //  ['a', 'a'] 
-
+```javascript
+var p = parse.eager(parse.many(parse_text.character('a')));
+parse.run(p, ''); // []
+parse.run(p, 'z'); // []
+parse.run(p, 'a'); //  ['a'] 
+parse.run(p, 'aaa'); //  ['a', 'a', 'a'] 
+parse.run(p, 'aabaa); //  ['a', 'a'] 
+```
 
 #### parse.binds(p, f)
-Same operation as bind, but 'p' succeeds with a Nu stream and 'f' is called with stream values as arguments.
+Same operation as `bind`, but `p` succeeds with a [Nu][nu] stream and `f` is called with stream values as arguments.
 
-    var seq = parse.enumeration(parse.always(1), parse.always(2));
+```javascript
+var seq = parse.enumeration(parse.always(1), parse.always(2));
 
-    var p = parse.binds(seq, \x y -> parse.always(x + y));
-    parse.run(p, ''); // 3
-    
-    var err = parse.binds(parse.never(), \x, y -> parse.always(x + y));
-    parse.run(p, ''); // throws UnknownError, 'f' never called.
+var p = parse.binds(seq, \x y -> parse.always(x + y));
+parse.run(p, ''); // 3
+
+var err = parse.binds(parse.never(), \x, y -> parse.always(x + y));
+parse.run(p, ''); // throws UnknownError, 'f' never called.
+```
 
 
 ## Tokens
