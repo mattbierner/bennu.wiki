@@ -608,6 +608,11 @@ Also defines a `parse.Position.initial` constant as the position at the start of
 #### `parse.ParserState`
 Default [parser state][parse-state] object. Keeps track of the input stream, position, and a [user state][user-state].
 
+#### parse.Parser(impl)
+Base parser type. All Bennu parsers are instances of this object.
+
+You will probably never need to use this object directly, but all base parsers are instances of this object and it implements the [Fantasy Land][fl] methods.
+
 
 ## Parser Creation
 
@@ -647,13 +652,6 @@ Create a parser with display name `name` and implementation `impl`. Display name
 
 
 ## Errors
-
-#### parse.Parser(impl)
-Base parser type. All Bennu parsers are instances of this object.
-
-You will probably never need to use this object directly, but all base parsers are instances of this object and it implements the [Fantasy Land][fl] methods.
-
-## Error Objects
 
 #### `ParserError(message)`
 Error thrown when there is an error with the parser definition itself (for example, calling `many` on a parser that succeeds and consumes no input).
