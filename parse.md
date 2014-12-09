@@ -2,7 +2,7 @@
 Operations that run a parser against a state to and extract the success or failure result.
 
 #### `parse.run(p, input, [userData])`
-Run parser `p` against array like object `input`. An optional [user data][user-data] object can be provided.
+Run parser `p` against array like object `input`. An optional [[user data|user-data]] object can be provided.
 
 `run` returns success results and throws error results.
 
@@ -17,7 +17,7 @@ parse.run(
 ```
 
 #### `parse.runStream(p, s, [userData])`
-Run parser `p` against a potentially infinite [Nu][nu] stream `s`. An optional [user data][user-data] object can be provided.
+Run parser `p` against a potentially infinite [Nu][nu] stream `s`. An optional [[user data|user-data]] object can be provided.
 
 Returns success results, throws error results.
 
@@ -33,7 +33,7 @@ parse.runStream(
 ```
 
 #### `parse.runState(p, state)`
-Run parser `p` with `state`. This allows you to use a custom [parser state][parser-state] or use a [custom position][position].
+Run parser `p` with `state`. This allows you to use a custom [[parser state|parser-state]] or use a [custom position][position].
 
 Returns success results, throws error results. 
 
@@ -68,7 +68,7 @@ Same as `parse.runState` but returns a boolean that indicates if parser `p` succ
 
 
 #### `parse.parse(p, input, userData, ok, err)`
-Runs parser `p` against an array like `input`. A [user data][user-data] object must be provided, but may be null. Calls `ok` if the parser succeeds and `err` if it fails.
+Runs parser `p` against an array like `input`. A [[user data|user-data]] object must be provided, but may be null. Calls `ok` if the parser succeeds and `err` if it fails.
 
 Returns result callback.
 
@@ -491,7 +491,7 @@ Parser that matches the end of input.
 ## State Interaction
 
 #### `parse.getParserState`
-Succeeds with the current [parser state][parser-state].
+Succeeds with the current [[parser state|parser-state]].
 
 ```javascript
 parse.run(
@@ -502,10 +502,10 @@ parse.run(
 ```
 
 #### `parse.setParserState(s)`
-Sets the [parser state][parser-state] to `s`. Succeeds with the state `s`.
+Sets the [[parser state|parser-state]] to `s`. Succeeds with the state `s`.
 
 #### `parse.modifyParserState(f)`
-Modify the [parser state][parser-state] using function `f`, setting the new state as the result of `f`.
+Modify the [[parser state|parser-state]] using function `f`, setting the new state as the result of `f`.
 
 ```javascript
 parse.run(
@@ -515,7 +515,7 @@ parse.run(
 ```
 
 #### `parse.extract(f)`
-Parser that extracts a value from the [parser state][parser-state] by calling function `f` with state.
+Parser that extracts a value from the [[parser state|parser-state]] by calling function `f` with state.
 
 #### `parse.getState`
 Succeeds with the current [user state][user-state].
@@ -593,7 +593,7 @@ parse.run(
 ## Memoization
 
 #### `parse.memo(p)`
-Memoizes the results of parser `p` using the current [parser state][parser-state] as the key. This can be extremely important for performance, especially with heavily backtracking parsers.
+Memoizes the results of parser `p` using the current [[parser state|parser-state]] as the key. This can be extremely important for performance, especially with heavily backtracking parsers.
 
 The resulting parser is a transparent wrapper of `p`.
 
