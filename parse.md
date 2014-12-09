@@ -682,4 +682,4 @@ ParseError when an unexpected token 'found' is encountered at position 'pos' whe
 
 
 [fl]: https://github.com/fantasyland/fantasy-land
-[nu]: https://github.com/mattbierner/nu
+[nu]: http://github.com/mattbierner/nu
