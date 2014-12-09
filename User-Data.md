@@ -57,7 +57,7 @@ parse.run(
     parse.sequence(
          parse.modifyState(\x -> x + 10),
          parse.modifyState(\x -> x / 2),
-         parse.getUserState)
+         parse.getState)
     "abc",
     0); // returns 5
 ```
