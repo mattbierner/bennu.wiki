@@ -23,7 +23,7 @@
   * [[Text|text#text]] - Standard parsers for strings and characters.
   * [[Built In Character Set Parsers|text#built-in]] - Parsers for standard character sets such as digits or letters.
 
-[[incremental|incremental]] - Running parsers incrementally.
+[[incremental|incremental]] - Running unmodified parsers incrementally.
 
 
 ## Extension
