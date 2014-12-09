@@ -15,7 +15,7 @@ Returns the user data object for the state.
 #### `state.setInput(newInput)`
 Returns a new parser state with input 'newInput'.
 
-#### `state.setPosition(newPosition)
+#### `state.setPosition(newPosition)`
 Returns a new parser state its position set as `newPosition`
 
 #### `state.setUserState(newUserState)`
