@@ -3,7 +3,7 @@ Almost any parser can be run incrementally
 ## Starting Parsing
 
 #### `runInc(p, [userData])`
-Start parsing `p` incrementally. Returns a paused computation. Once the computation is finished, returns success results directly and throws error results.
+Start parsing `p` incrementally with optional [[user data|user-data]]. Returns a paused computation. Once the computation is finished, returns success results directly and throws error results.
 
 ```javascript
 var c = parse_inc.runInc(
@@ -20,10 +20,10 @@ parse_inc.finish(c3); // 'aaa';
 ```
 
 #### `runInc(p, state)`
-Start parsing `p` incrementally with a custom state. Returns a paused computation. Once the computation completes, returns success results directly and throws error results.
+Start parsing `p` incrementally with a [[parser state|parser-state]]. Returns a paused computation. Once the computation completes, returns success results directly and throws error results.
 
-#### parserInc(p, ud, ok, err)
-Start parsing `p` incrementally with a custom user state. Returns a paused computation. Once the computation is finished, runs ok with success results or err with failure results and throws error results. The computations are only evaluated when `finish` is called
+#### `parserInc(p, ud, ok, err)`
+Start parsing `p` incrementally with a custom [[user state|user-data]]. Returns a paused computation. Once the computation is finished, runs ok with success results or err with failure results and throws error results. The computations are only evaluated when `finish` is called
 
 ```javascript
 var c = parse_inc.parseInc(
