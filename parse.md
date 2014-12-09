@@ -400,7 +400,7 @@ parse.run(p, 'aaa'); //  ['a', 'a', 'a']
 parse.run(p, 'aabaa); //  ['a', 'a'] 
 ```
 
-#### parse.binds(p, f)
+#### `parse.binds(p, f)`
 Same operation as `bind`, but `p` succeeds with a [Nu][nu] stream and `f` is called with stream values as arguments.
 
 ```javascript
