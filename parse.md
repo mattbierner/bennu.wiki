@@ -305,6 +305,27 @@ parse.run(p, ''); // 'def'
 parse.run(p, 'z'); // 'def'
 ```
 
+#### `parse.expected(message, p)`
+Run `p` and if it fails without consuming input, produce an ExpectError with `expect`.
+
+```javascript
+var twoBs = parse.next(
+    parse_text.character('b'),
+    parse_text.character('b'));
+
+// Standard error message
+parse.run(twoBs, 'x'); // ERROR, expected 'b' found 'x'
+
+
+// Using expect
+parse.run(
+    parse.expect("two Bs", toBs),
+    'x'); // ERROR, expected "two Bs" found 'x'
+```
+
+#### `parse.not(p)`
+Run `p`, swapping result success and never consuming any input.
+
 
 ## Enumeration
 
@@ -416,48 +437,63 @@ parse.run(p, ''); // throws UnknownError, 'f' never called.
 
 
 ## Tokens
-#### parse.token(consume, [err])
-Parser that consumes a single item from the head of input if 'consume' returns true for that item.
-Fails to consume input if consume is false or input is empty. 
 
-When `consume` succeeds, advanced the input
+#### `parse.token(consume, [err])`
+Parser that consumes a single item from the head of input if the function `consume` returns true for that item.
 
-'err' is called to get the error object when 'consume' fails. Defaults to returning an UnexpectError
+Fails to consume input if `consume` is false, or there is no more input.
 
-    var p = parse.token(\x -> x === 'a');
-    parse.run(p, ''); // Error!
-    parse.run(p, 'b'); // Error!
-    parse.run(p, 'a'); // 'a'
-    parse.run(p, 'abc'); // 'a'
+When `consume` succeeds, advanced the input.
 
-    var p = parse.next(
-        parse.token(\x -> x === 'a'),
-        parse.token(\x -> x === 'b'));
-    parse.run(p, ''); // Error!
-    parse.run(p, 'b'); // Error!
-    parse.run(p, 'a'); // Error!
-    parse.run(p, 'ab'); // 'b'
-    parse.run(p, 'abc'); // 'b'
+```javascript
+var p = parse.token(\x -> x === 'a');
+parse.run(p, ''); // Error!
+parse.run(p, 'b'); // Error!
+parse.run(p, 'a'); // 'a'
+parse.run(p, 'abc'); // 'a'
 
-    var p = parse.token(x -> x === 'a', (pos, found) -> new parse.ExpectError(pos, 'a', found));
-    parse.run(p, ''); // Error! ExpectError for expected 'a'
-    parse.run(p, 'b'); // Error!  ExpectError for expected 'a'
+var p = parse.next(
+    parse.token(\x -> x === 'a'),
+    parse.token(\x -> x === 'b'));
+parse.run(p, ''); // Error!
+parse.run(p, 'b'); // Error!
+parse.run(p, 'a'); // Error!
+parse.run(p, 'ab'); // 'b'
+parse.run(p, 'abc'); // 'b'
+```
 
+`err` is an optional function that is called to get the error object when `consume` fails. Defaults to returning an `UnexpectError`.
 
-#### parse.anyToken
+``` javascript
+var p = parse.token(
+    \x -> x === 'a',
+    \pos found -> new parse.ExpectError(pos, 'a', found));
+    
+parse.run(p, ''); // Error! ExpectError for expected 'a'
+parse.run(p, 'b'); // Error!  ExpectError for expected 'a'
+```
+
+#### `parse.anyToken`
 Parser that consumes any token.
 
-    var p = parse.anyToken;
-    parse.run(p, ''); // Error! Unexpected eof
-    parse.run(p, 'b'); // 'b'
-    parse.run(p, 'a'); // 'a'
+Fails on end of input (EOF).
 
+```javascript
+var p = parse.anyToken;
+parse.run(p, ''); // Error! Unexpected eof
+parse.run(p, 'b'); // 'b'
+parse.run(p, 'a'); // 'a'
+```
+
+#### `parser.eof`
+Parser that matches the end of input.
 
 ## State Interaction
-#### parse.getParserState
-Succeeds with the current parse state.
 
-```
+#### `parse.getParserState`
+Succeeds with the current [parser state][parser-state].
+
+```javascript
 parse.run(
      parse.next(
           parse_text.character('a'),
@@ -465,43 +501,46 @@ parse.run(
      'abc'); // returns a ParserState(Position(1), input, ud)
 ```
 
-#### parse.setParserState(s)
-Sets the parser state to `s`. Succeeds with `s`.
+#### `parse.setParserState(s)`
+Sets the [parser state][parser-state] to `s`. Succeeds with the state `s`.
 
-#### parse.modifyParserState(f)
-Modify the state using function `f`, succeeding the result and setting the state to be the result.
-```
+#### `parse.modifyParserState(f)`
+Modify the [parser state][parser-state] using function `f`, setting the new state as the result of `f`.
+
+```javascript
 parse.run(
      parse.modifyParserState(\s ->
            s.setPosition(parse.Position.initial)),
      'abc'); // returns the parserState
 ```
 
-#### parse.extract(f)
-Parser that extracts a value from the parser state by calling function 'f' called with state.
+#### `parse.extract(f)`
+Parser that extracts a value from the [parser state][parser-state] by calling function `f` with state.
 
-#### parse.getState
-Succeeds with user state.
+#### `parse.getState`
+Succeeds with the current [user state][user-state].
 
+```javascript
 parse.run(
     parse.getState,
     "abc",
     'user state'); // returns 'user state'
-
-#### parse.setState(s)
-Sets the user state to `s`. Succeeds with `s`.
-
 ```
+
+#### `parse.setState(s)`
+Sets the [user state][user-state] to `s`. Succeeds with `s`.
+
+```javascript
 parse.run(
     parse.setState('new user state'),
     "abc",
     'user state'); // returns 'new user state'
 ```
 
-#### parse.modifyState(f)
-Modify the users state using function f, succeeding the result and setting the state to be the result.
+####` parse.modifyState(f)`
+Modify the [user state][user-state] using function f, succeeding the result and setting the state to be the result.
 
-```
+```javascript
 parse.run(
     parse.sequence(
          parse.modifyState(\x -> x + 10),
@@ -511,10 +550,10 @@ parse.run(
     0); // returns 5
 ```
 
-#### parse.getPosition
+#### `parse.getPosition`
 Get the current position.
 
-```
+```javascript
 parse.run(
     parse.next(
          parse_text.character('a'),
@@ -522,13 +561,13 @@ parse.run(
     "abc"); // returns Position(1)
 ```
 
-#### parse.setPosition(pos)
+#### `parse.setPosition(pos)`
 Set the current position.
 
 #### parse.getInput
-Get the current input. This returns the stream of remaining input.
+Get the current input. Returns a [Nu][nu] stream of remaining input.
 
-```
+```javascript
 parse.run(
     parse.next(
          parse_text.character('a'),
@@ -537,10 +576,12 @@ parse.run(
     "abc"); // returns ['b', 'c']
 ```
 
-#### parse.setInput(input)
-Set the current input to the stream `input`. Parsing continues on new input.
+#### `parse.setInput(input)`
+Set the current input to the [Nu][nu] stream `input`.
 
-```
+Parsing continues on new input.
+
+```javascript
 parse.run(
     parse.sequence(
          parse_text.character('a'),
@@ -548,45 +589,64 @@ parse.run(
          parse_text.character('b'))
     "abc"); // throws error, found eof expected 'b'
 ```
+
+## Memoization
+
+#### `parse.memo(p)`
+Memoizes the results of parser `p` using the current [parser state][parser-state] as the key. This can be extremely important for performance, especially with heavily backtracking parsers.
+
+The resulting parser is a transparent wrapper of `p`.
+
 ## Objects
 
-#### parse.Position
+#### `parse.Position`
 Default object used to track the parser's position in the input stream.
 'parse.Position' simply keeps track of the index in the stream.
 
-#### parse.InputState
-Default state object. Keeps track of the stream and position.
+Also defines a `parse.Position.initial` constant as the position at the start of parsing.
+
+#### `parse.ParserState`
+Default [parser state][parse-state] object. Keeps track of the input stream, position, and a [user state][user-state].
 
 
 ## Parser Creation
 
-#### parse.rec(def)
-Creates a function using a factory function 'def' to allow self references.
+#### `parse.rec(def)`
+Creates a parser using the factory function `def` to allow self references.
 
-'def' is a function that is passed a reference to the object to be created and
-returns the object to be created.
+`def` is a function that is passed a reference to parser being created, and
+returns the parser.
 
 For example, using a traditional definition the self reference to 'b'
 evaluates to undefined:
 
-    var b = parse.either(parse_text.character('b'), b)
-    
-    // Really this is equivalent to:
-    var b = parse.either(parse_text.character('b'), undefined)
+``` javascript
+var b = parse.either(parse_text.character('b'), b)
+
+// Really this is equivalent to:
+var b = parse.either(parse_text.character('b'), undefined)
+```
 
 Using rec, we fix this.
 
-    var b = rec(\self ->
-        parse.either(parse_text.character('b'), self));
+```
+var b = rec(\self ->
+    parse.either(parse_text.character('b'), self));
+```
 
 and now 'b' correctly references itself.
 
+#### `parse.late(def)`
+Creates a placeholder for a parser that is resolved later. `def` is a function that, when called, resolves a parser. Will be called once.
 
-#### parse.label(name, impl)
+This is useful for circular references when wrapping the entire thing in `parse.rec` would be annoying.
+
+
+#### `parse.label(name, impl)`
 Create a parser with display name `name` and implementation `impl`. Display names help with debugging.
 
 
-# Structures
+## Errors
 
 #### parse.Parser(impl)
 Base parser type. All Bennu parsers are instances of this object.
