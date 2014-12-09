@@ -20,6 +20,9 @@
 
 [[text|text]] - Parsers for text.
 
+  * [[Text|parse_text#text]] - Standard parsers for strings and characters.
+  * [[Built In Character Set Parsers|parse_text#built-in]] - Parsers for standard character sets such as digits or letters.
+
 [[incremental|incremental]] - Running parsers incrementally.
 
 
