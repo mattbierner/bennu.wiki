@@ -22,6 +22,8 @@ parse_inc.finish(c3); // 'aaa';
 #### `runInc(p, state)`
 Start parsing `p` incrementally with a [[parser state|parser-state]]. Returns a paused computation. Once the computation completes, returns success results directly and throws error results.
 
+Note that if `state` has some input already set when it is passed to `runInc`, this input will automatically be provided before the paused computation is returned.
+
 #### `parserInc(p, ud, ok, err)`
 Start parsing `p` incrementally with a custom [[user state|user-data]]. Returns a paused computation. Once the computation is finished, runs ok with success results or err with failure results and throws error results. The computations are only evaluated when `finish` is called
 
