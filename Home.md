@@ -18,7 +18,7 @@
   * [[Order|lang#order]] - Combinators that run parses in order. Includes parsing things like lists.
   * [[Chain|lang#chain]] - Chain combinators.
 
-[[text|text]] - Parsers for text.
+[[text|text]] - Parsers for text data.
 
   * [[Text|text#text]] - Standard parsers for strings and characters.
   * [[Built In Character Set Parsers|text#built-in]] - Parsers for standard character sets such as digits or letters.
