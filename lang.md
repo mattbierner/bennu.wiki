@@ -205,7 +205,7 @@ parse.run(p, 'a'); // Error
 parse.run(p, '4.a'); // Error, expected digit found 'a'
 parse.run(p, '4.5'); // [4, 5]
 parse.run(p, '4.5.1'); // [[4, 5], 1]
-
+```
 
 #### `parse_lang.chainr(op, def, p)`
 Parser that consumes `p` zero or more times separated by `op` and returns result of left associative application of resulting function from `op` to `p` values. Return 'def' if `p` consumed zero times.
