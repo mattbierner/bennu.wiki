@@ -1,5 +1,6 @@
 ## Modules
-* [[parse|parse]] - Core parsers and functionality.
+[[parse|parse]] - Core parsers and functionality.
+  * [[Parser State Operations|State]] User data and parser state.
 * [[lang|lang]] - Language parser combinators.
 * [[text|text]] - Parsers for text.
 * [[incremental|incremental]] - Running parsers incrementally.
