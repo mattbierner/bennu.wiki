@@ -20,7 +20,7 @@ Return a human readable string for this position. Used for error messages.
 ## Example - Tracking Previous Consumed Token
 Example of using position as position- aware [[user data|user-data]]. Regular user data cannot know when the input advanced, but position can.
 
-```
+```javascript
 // Defined interface
 var LastConsumedPosition = function \ index previous =self-> {
     self.index = index;
