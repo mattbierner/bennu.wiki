@@ -1,29 +1,117 @@
-## Basic Parsers
+## Running
+Operations that run a parser against a state to and extract the success or failure result.
 
-#### `parse.always(x)`
-Parser that always succeeds with `x`.
+#### `parse.run(p, input, [userData])`
+Run parser `p` against array like object `input`. An optional [user data][user-data] object can be provided.
+
+`run` returns success results and throws error results.
+
+```javascript
+parse.run(
+    parse_text.string('ab'),
+    'abc'); // returns 'ab'
+
+parse.run(
+    parse_text.string('ab'),
+    'x'); // throws Expected 'a' found 'x'
+```
+
+#### `parse.runStream(p, s, [userData])`
+Run parser `p` against a potentially infinite [Nu][nu] stream `s`. An optional [user data][user-data] object can be provided.
+
+Returns success results, throws error results.
+
+```javascript
+parse.runStream(
+    parse_text.string('ab'),
+    stream.from('abc')); // returns 'ab'
+
+// Run against infinite, lazy stream
+parse.runStream(
+    parse_text.string('aaaaa'),
+    gen.repeat(Infinity, 'a')); // returns 'aaaaa'
+```
+
+#### `parse.runState(p, state)`
+Run parser `p` with `state`. This allows you to use a custom [parser state][parser-state] or use a [custom position][position].
+
+Returns success results, throws error results. 
+
+```javascript
+parse.runState(
+    parse_text.string('ab'),
+    new parse.ParserState(
+         parse.Position.initial,
+         stream.from('abc'),
+         {});
+ // returns 'ab'
+```
+
+#### `parse.test(p, input, [userData])`
+Same as `parse.run` but returns a boolean that indicates if parser `p` succeeded or failed.
+
+```javascript
+parse.test(
+    parse_text.string('ab'),
+    'abc'); // returns true
+
+parse.run(
+    parse_text.string('ab'),
+    'x'); // returns false
+```
+
+#### `parse.testStream(p, s, [userData])`
+Same as `parse.runStream` but returns a boolean that indicates if parser `p` succeeded or failed.
+
+#### `parse.testState(p, state)`
+Same as `parse.runState` but returns a boolean that indicates if parser `p` succeeded or failed.
+
+
+#### `parse.parse(p, input, userData, ok, err)`
+Runs parser `p` against an array like `input`. A [user data][user-data] object must be provided, but may be null. Calls `ok` if the parser succeeds and `err` if it fails.
+
+Returns result callback.
 
 ```
+parse.parse(
+    parse_text.string('ab'),
+    'abc',
+    null
+    \x -> console.log("suc" + x),
+    \x -> console.log("error" + x));
+```
+
+#### `parse.parseStream(p, s, userData, ok, err)`
+Same as `parse.parse` but takes and [Nu][nu] stream `s` as input.
+
+#### `parse.parseState(p, state, ok, err)`
+Same as `parse.parse` but takes an explicit parser state `state`.
+
+
+## Basic Parsers
+
+#### `parse.always(x)`, `parse.of(x)`
+Parser that always succeeds with value `x`.
+
+```javascript
 var p = parse.always('3');
 
 parse.run(p, ''); // 3
 parse.run(p, 'abc'); // 3
 ```
 
-#### parse.never(x)
-Parser that always fails with x.
+#### `parse.never(x)`
+Parser that always fails with value `x`.
 
-```
+```javascript
 parse.run(parse.never(5), 'abc'); // throws 5
 parse.run(parse.never('Error'), 'abc'); // throws 'Error'
 ```
 
-#### parse.bind(p, f)
-Parser that parses 'p', passing the result to function 'f' which returns a parser to continue the computation.
+#### `parse.bind(p, f)`, `parse.chain(p, f)`
+Parser that parses `p`, passing the result to function `f` which returns a parser to continue the computation.
 
-'f' is passed three arguments: the value from 'p', the state from 'p' and the memotable from 'p'
-
-```
+```javascript
 var p = parse.bind(parse.always(1), \x -> parse.always(x + 1));
 parse.run(p, ''); // 2
     
@@ -31,19 +119,22 @@ var err = parse.bind(parse.never(), \x -> parse.always(x + 1));
 parse.run(p, ''); // throws UnknownError, 'f' never called.
 ```
 
-#### parse.fail([msg])
+#### `parse.fail([message])`
 Parser that always fails with an error.
 
-If 'msg' is not specified, fails with 'UnknownError'. Otherwise, fails with 'ParseError' with message 'msg'
+If `message` is not provided, fails with `UnknownError`. Otherwise, fails with 'ParseError' using `message`
 
-    parse.run(parse.never(), 'abc'); // throws UnknownError
-    parse.run(parse.never('Error'), 'abc'); // throws ParserError with error message "Error"
+```javascript
+parse.run(parse.never(), 'abc'); // throws UnknownError
+parse.run(parse.never('Error'), 'abc'); // throws ParserError with error message "Error"
+```
 
 ## Sequencing
-#### parse.next(p, q)
-Consumes 'p' then 'q'. Returns result from 'q'
 
-```
+#### `parse.next(p, q)`, `parse.concat(p, q)`
+Consumes `p` then `q`. Returns result from `q`
+
+```javascript
 var p = parse.next(
     parse_text.character('a'),
     parse_text.character('b'));
@@ -63,32 +154,36 @@ parse.run(p, 'b'); // Error
 parse.run(p, ''); // Error
 ```
 
-#### parse.sequence(...parsers)
-Parser that consumes each element of `parsers` in order, returning the last result. 
+#### `parse.sequence(...parsers)`
+Parser that runs each parser from `parsers` in order, returning the last result. 
 
-    var p = parse.sequence(
-        parse_text.character('a'),
-        parse_text.character('b'),
-        parse_text.character('c'));
+```javascript
+var p = parse.sequence(
+    parse_text.character('a'),
+    parse_text.character('b'),
+    parse_text.character('c'));
 
-    parse.run(p, 'a'); // Error, expected b
-    parse.run(p, 'ab'); // Error expected c
-    parse.run(p, 'abc'); // c
-    parse.run(p, 'abcd'); // c
-
-#### parse.sequencea(parsers)
-Same as `parse.sequence` but gets parsers from arguments array.
-
-    var p = parse.sequencea(['a', 'b', 'c'].map(parse_text.character));
-
-    parse.run(p, 'a'); // Error, expected b
-    parse.run(p, 'ab'); // Error expected c
-    parse.run(p, 'abc'); // c
-
-#### parse.sequences(parsers)
-Same as `parse.sequence` but get parsers from a stream of parsers `parser`. This allows parsing infinite lazy sequences of parsers.
-
+parse.run(p, 'a'); // Error, expected b
+parse.run(p, 'ab'); // Error expected c
+parse.run(p, 'abc'); // c
+parse.run(p, 'abcd'); // c
 ```
+
+#### `parse.sequencea(parsers)`
+Same as `parse.sequence` but takes `parsers` as an array.
+
+```javascript
+var p = parse.sequencea(['a', 'b', 'c'].map(parse_text.character));
+
+parse.run(p, 'a'); // Error, expected b
+parse.run(p, 'ab'); // Error expected c
+parse.run(p, 'abc'); // c
+```
+
+#### `parse.sequences(parsers)`
+Same as `parse.sequence` but get `parsers` as a [Nu][nu] stream. This allows parsing infinite lazy sequences of parsers.
+
+```javascript
 var tenA = parse.sequences(
     stream.repeat(10, parse_text.character('a'));
 
@@ -96,7 +191,7 @@ parse.run(tenA, 'aaaaaaaaaaaa'); // a
 ```
 
 ## Choice
-#### parse.either(p, q)
+#### `parse.either(p, q)`
 Parser that succeeds with either 'p' or 'q'. Attempts 'p' first and if 'p' fails attempts 'q'
 
 If both fail, fails with a MultipleError with errors from 'p' and 'q'. 
@@ -457,87 +552,6 @@ and now 'b' correctly references itself.
 #### parse.label(name, impl)
 Create a parser with display name `name` and implementation `impl`. Display names help with debugging.
 
-
-# Running
-Running a parser to extract the success or failure result.
-
-#### parse.run(p, input, [userData])
-Run parser `p` against array like object 'input'. Returns success results, throws error results.
-
-```
-parse.run(
-    parse_text.string('ab'),
-    'abc'); // returns 'ab'
-
-parse.run(
-    parse_text.string('ab'),
-    'x'); // throws Expected 'a' found 'x'
-```
-
-#### parse.runStream(p, s, [userData])
-Run parser `p` against a potentially infinite [Nu][nu] stream `s`. Returns success results, throws error results.
-
-```
-parse.runStream(
-    parse_text.string('ab'),
-    stream.from('abc')); // returns 'ab'
-
-// Run against infinite, lazy stream
-parse.runStream(
-    parse_text.string('aaaaa'),
-    gen.repeat(Infinity, 'a')); // returns 'aaaaa'
-```
-
-#### parse.runState(p, state)
-Run parser `p` with 'state'. This is used if you have a custom parser state. Returns success results, throws error results. 
-
-```
-parse.runState(
-    parse_text.string('ab'),
-    new parse.ParserState(
-         parse.Position.initial,
-         stream.from('abc'),
-         {});
- // returns 'ab'
-```
-
-#### parse.test(p, input, [userData])
-Same as `parse.run` but returns if the parser succeeded or failed.
-
-```
-parse.test(
-    parse_text.string('ab'),
-    'abc'); // returns true
-
-parse.run(
-    parse_text.string('ab'),
-    'x'); // returns false
-```
-
-#### parse.testStream(p, s, [userData])
-Same as `parse.runStream` but returns if the parser succeeded or failed.
-
-#### parse.testState(p, state)
-Same as `parse.runState` but returns if the parser succeeded or failed.
-
-
-#### parse.parse(p, input, userData, ok, err)
-Run parser `p` against `input`, calling `ok` if the parser succeeds and `err` if it fails. Returns result of continuation.
-
-```
-parse.parse(
-    parse_text.string('ab'),
-    'abc',
-    null
-    \x -> console.log("suc" + x),
-    \x -> console.log("error" + x));
-```
-
-#### parse.parseStream(p, s, userData, ok, err)
-Same as `parse.parse` but takes and stream `s` as input.
-
-#### parse.testState(p, state, ok, err)
-Same as `parse.runState` but takes an explicit parser state `state`.
 
 # Structures
 
