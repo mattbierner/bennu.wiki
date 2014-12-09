@@ -19,8 +19,8 @@
 [[incremental|incremental]] - Running parsers incrementally.
 
 
-## Custom State
-
+## Extension
+* [[Parser State|parser-state]] - The default parser state object, its interface, and defining custom states. 
 * [[Custom Parser State|Custom-Parser-State]] - API for custom parser state objects
 * [[Custom Position|Custom-Position]] - API for custom position objects
 
