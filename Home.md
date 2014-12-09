@@ -21,7 +21,5 @@
 
 ## Extension
 * [[Parser State|parser-state]] - The default parser state object, its interface, and defining custom states. 
-* [[Custom Parser State|Custom-Parser-State]] - API for custom parser state objects
-* [[Custom Position|Custom-Position]] - API for custom position objects
-
-## Links
+* [[User Data|user-data]] - Threading arbitrary data through a parser.
+* [[Position|position]] - Position objects and threading arbitrary, position aware user state though a parser.
