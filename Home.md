@@ -12,7 +12,7 @@
   * [[Parser Creation|parse#parser-creation]] - Helpers for defining parsers.
   * [[Error Objects|parse#errors]] - Error objects returned when parsing fails.
 
-[[lang|lang]] - Language parser combinators.
+[[lang|lang]] - More complex combinators useful for parsing languages.
 
 [[text|text]] - Parsers for text.
 
