@@ -223,7 +223,7 @@ parse.run(p, '4.a'); // Error, expected digit found 'a'
 parse.run(p, '4.5.1'); // [4, [5, ,1]]
 ```
 
-#### parse_lang.chainr1(op, p
+#### `parse_lang.chainr1(op, p)`
 Parser that consumes `p` one or more times separated by `op` and returns result of right associative application of resulting function from `op` to `p` values.
 
 ```javascript
