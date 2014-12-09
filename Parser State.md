@@ -22,8 +22,10 @@ Returns a new parser state its position set as `newPosition`
 Returns a new parser state its userState set as `newUserState`.
 
 #### `state.next(tok)`
-DEPRECATED - Will be removed in V18
+Called when `tok` has just been consumed. Returns a new parser the continues with the new state. If you object implements the rest of these interfaces, just inherit from `parse.ParserState` to get this functionality.
 
+#### `state.eq(other)`
+Is this state equal to another state? Used for memoization.
 
 ## Custom Parser States
 You probably don't need this. The default parser state supports custom position types and a custom user state object which allows you to attach arbitrary data to parser states.
