@@ -1,5 +1,6 @@
 ## Modules
 [[parse|parse]] - Core parsers and functionality.
+  * [[Running Parsers|parse#running]] Operations to run a parser.
   * [[Parser State Operations|State]] User data and parser state.
 
 [[lang|lang]] - Language parser combinators.
