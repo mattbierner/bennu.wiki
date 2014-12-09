@@ -1,4 +1,4 @@
-Parsers for working specifically with string data. Assume stream input. Provide better error messages and more flexibility vs regular parsers.
+Parsers for working specifically with string data. These parses can provide more detailed error messages and other conveniences compared the core parsers which work for any data types.
 
 ## Text
 
