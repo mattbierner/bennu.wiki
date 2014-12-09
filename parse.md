@@ -1,4 +1,4 @@
-## Running
+# Running
 Operations that run a parser against a state to and extract the success or failure result.
 
 #### `parse.run(p, input, [userData])`
@@ -87,6 +87,7 @@ Same as `parse.parse` but takes and [Nu][nu] stream `s` as input.
 #### `parse.parseState(p, state, ok, err)`
 Same as `parse.parse` but takes an explicit parser state `state`.
 
+# Parsers
 
 ## Basic Parsers
 
@@ -594,10 +595,10 @@ You will probably never need to use this object directly, but all base parsers a
 
 ## Error Objects
 
-#### ParserError(message)
+#### `ParserError(message)`
 Error thrown when there is an error with the parser definition itself (for example, calling `many` on a parser that succeeds and consumes no input).
 
-#### ParseError(position, message)
+#### `ParseError(position, message)`
 Base type of error thrown durring during parsing.
 
 The `position` property gets the location where the error occurred.
@@ -606,23 +607,21 @@ The `message` property gets the complete error description (you can also use `to
 
 The `errorMessage` property gets the description of just the error, without the position information.
 
-#### MultipleError(...errors)
+#### `MultipleError(...errors)`
 Merges one or more `ParserError` into a single error.
 
 The position is the position of the first error. The message is combined messages from `errors`.
 
-#### UnknownError(pos)
+#### `UnknownError(pos)`
 Error whose exact cause is unknown.
 
-#### UnexpectError(pos, unexpected)
+#### `UnexpectError(pos, unexpected)`
 ParseError when an unexpected token 'unexpected' is encountered at position 'pos'.
 
-#### ExpectedError(pos, expected, [found])
+#### `ExpectedError(pos, expected, [found])`
 ParseError when an unexpected token 'found' is encountered at position 'pos' when 
 'expected was expected'.
 
 
-
-[fl] : https://github.com/fantasyland/fantasy-land
-
-[nu] : https://github.com/mattbierner/nu
+[fl]: https://github.com/fantasyland/fantasy-land
+[nu]: https://github.com/mattbierner/nu
