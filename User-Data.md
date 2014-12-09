@@ -1,5 +1,7 @@
 User data is an object that is passed as part of the [[parser state|parser-state]] during parsing. It can be any type of object, however, for your own sanity, the user data should be immutable.
 
+If you are looking to provide custom state for your parser, user data is almost always the correct way to go. For position aware customizable state see [[position|position]].
+
 ## Providing the Initial User Data
 The included operations for [[running parsers|parse#running]] such as `parse.run` and `parse.runStream` include an optional user data argument.
 
