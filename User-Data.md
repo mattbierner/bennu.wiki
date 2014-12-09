@@ -40,7 +40,7 @@ parse.run(
 ```
 
 #### `parse.setState(s)`
-Sets the [user state][user-state] to `s`. Succeeds with `s`.
+Sets the user data to `s`. Succeeds with `s`.
 
 ```javascript
 parse.run(
@@ -50,7 +50,7 @@ parse.run(
 ```
 
 ####` parse.modifyState(f)`
-Modify the [user state][user-state] using function f, succeeding the result and setting the state to be the result.
+Modify the user data using function f, succeeding the result and setting the state to be the result.
 
 ```javascript
 parse.run(
