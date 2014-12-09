@@ -1,25 +1,35 @@
-For most use cases, the default parser state object, 'parse.ParserState' works fine. It supports custom position types as well as user state object that can attach arbitrary data to parser states. However, if a parser needs custom logic for getting tokens or advancing the input stream, a custom parser state can be provided.
+The parser state is an immutable object that tracks the state of a parser while it is executing. The default Bennu parser state, `parse.ParserState`, keeps track of `position`, `input`, and `userState`.
 
-## Parser State Object API
-All custom parser state functions must be side effect free and referentially transparent. State objects must be immutable.
+## Interface
+At a minimum, any parser state must implement the following interface.
 
-### customParserState.next(tok)
-For consumed token 'tok', return the next parserState.
+#### `state.input`
+Returns the remaining input to be parsed as a [Nu][nu] stream.
 
-### customParserState.input
-Return the current input stream. This must be a valid Nu stream.
+#### `state.position`
+Returns a position object for the current position in the input stream.
 
-### customParserState.position
-Return a position object for the current position in the input stream.
+#### `state.userState`
+Returns the user data object for the state.
 
-### customParserState.userState
-Return the userState object associated with this parser state.
+#### `state.setInput(newInput)`
+Returns a new parser state with input 'newInput'.
 
-### customParserState.setInput(newInput)
-Return a new parser state with input 'newInput'.
+#### `state.setPosition(newPosition)
+Returns a new parser state its position set as `newPosition`
 
-### customParserState.setPosition(newPosition)
-Return a new parser state with position 'newPosition'.
+#### `state.setUserState(newUserState)`
+Returns a new parser state its userState set as `newUserState`.
 
-### customParserState.setUserState(newUserState)
-Return a new parser state with userState 'newUserState'.
+#### `state.next(tok)`
+DEPRECATED - Will be removed in V18
+
+
+## Custom Parser States
+You probably don't need this. The default parser state supports custom position types and a custom user state object which allows you to attach arbitrary data to parser states.
+
+However, if you for some reason feel that you need a custom parser state, there is nothing stopping you from creating one.
+
+Simply implement the above interface and pass it to the parser. All parser state functions must be side effect free and referentially transparent. State objects must be immutable. 
+
+[Nu]: http://mattbierner.github.io/nu/
