@@ -1,12 +1,16 @@
 ## Modules
 [[parse|parse]] - Core parsers and functionality.
-  * [[Running Parsers|parse#running]] - Operations to run a parser.
+  * [[Running|parse#running]] - Running parsers and extracting results.
   * [[Basic Parsers|parse#basic-parsers]] - The four basic parsers from which all of Bennu's functionality is built.
   * [[Sequencing|parse#sequencing]] - Combinators to execute parsers sequentially.
   * [[Choice|parse#choice]] - Combinators for choosing between multiple potential parsers.
   * [[Enumeration|parse#enumeration]] - Combinators for building lists of results.
   * [[Tokens|parse#tokens]] - Basic token parsing.
-  * [[Parser State Operations|State]] User data and parser state.
+  * [[State Interaction|parse#state-interaction]] - Querying and changing the parser or user state.
+  * [[Memoization|parse#memoization]] - Memoizing a parser.
+  * [[Objects|parse#objects]] - Objects used in the API.
+  * [[Parser Creation|parse#parser-creation]] - Helpers for defining parsers.
+  * [[Error Objects|parse#errors]] - Error objects returned when parsing fails.
 
 [[lang|lang]] - Language parser combinators.
 
