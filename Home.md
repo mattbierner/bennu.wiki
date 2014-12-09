@@ -4,6 +4,8 @@
   * [[Basic Parsers|parse#basic-parsers]] - The four basic parsers from which all of Bennu's functionality is built.
   * [[Sequencing|parse#sequencing]] - Combinators to execute parsers sequentially.
   * [[Choice|parse#choice]] - Combinators for choosing between multiple potential parsers.
+  * [[Enumeration|parse#enumeration]] - Combinators for building lists of results.
+  * [[Tokens|parse#tokens]] - Basic token parsing.
   * [[Parser State Operations|State]] User data and parser state.
 
 [[lang|lang]] - Language parser combinators.
