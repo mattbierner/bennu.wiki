@@ -1,91 +1,7 @@
-Main module.
-
-## Running
-Running a parser to extract the success or failure result.
-
-#### parse.run(p, input, [userData])
-Run parser `p` against array like object 'input'. Returns success results, throws error results.
-
-```
-parse.run(
-    parse_text.string('ab'),
-    'abc'); // returns 'ab'
-
-parse.run(
-    parse_text.string('ab'),
-    'x'); // throws Expected 'a' found 'x'
-```
-
-#### parse.runStream(p, s, [userData])
-Run parser `p` against a potentially infinite [Nu][nu] stream `s`. Returns success results, throws error results.
-
-```
-parse.runStream(
-    parse_text.string('ab'),
-    stream.from('abc')); // returns 'ab'
-
-// Run against infinite, lazy stream
-parse.runStream(
-    parse_text.string('aaaaa'),
-    gen.repeat(Infinity, 'a')); // returns 'aaaaa'
-```
-
-#### parse.runState(p, state)
-Run parser `p` with 'state'. This is used if you have a custom parser state. Returns success results, throws error results. 
-
-```
-parse.runState(
-    parse_text.string('ab'),
-    new parse.ParserState(
-         parse.Position.initial,
-         stream.from('abc'),
-         {});
- // returns 'ab'
-```
-
-#### parse.test(p, input, [userData])
-Same as `parse.run` but returns if the parser succeeded or failed.
-
-```
-parse.test(
-    parse_text.string('ab'),
-    'abc'); // returns true
-
-parse.run(
-    parse_text.string('ab'),
-    'x'); // returns false
-```
-
-#### parse.testStream(p, s, [userData])
-Same as `parse.runStream` but returns if the parser succeeded or failed.
-
-#### parse.testState(p, state)
-Same as `parse.runState` but returns if the parser succeeded or failed.
-
-
-#### parse.parse(p, input, userData, ok, err)
-Run parser `p` against `input`, calling `ok` if the parser succeeds and `err` if it fails. Returns result of continuation.
-
-```
-parse.parse(
-    parse_text.string('ab'),
-    'abc',
-    null
-    \x -> console.log("suc" + x),
-    \x -> console.log("error" + x));
-```
-
-#### parse.parseStream(p, s, userData, ok, err)
-Same as `parse.parse` but takes and stream `s` as input.
-
-#### parse.testState(p, state, ok, err)
-Same as `parse.runState` but takes an explicit parser state `state`.
-
-
 ## Basic Parsers
 
-#### parse.always(x)
-Parser that always succeeds with 'x'.
+#### `parse.always(x)`
+Parser that always succeeds with `x`.
 
 ```
 var p = parse.always('3');
@@ -516,9 +432,6 @@ Default state object. Keeps track of the stream and position.
 
 ## Parser Creation
 
-#### parse.Parser(impl)
-Base parser type. You will probably never need to use this object directly, but all base parsers are instances of this object and it implements the [Fantasy Land][fl] methods.
-
 #### parse.rec(def)
 Creates a function using a factory function 'def' to allow self references.
 
@@ -545,31 +458,123 @@ and now 'b' correctly references itself.
 Create a parser with display name `name` and implementation `impl`. Display names help with debugging.
 
 
+# Running
+Running a parser to extract the success or failure result.
 
-## Errors
-#### ParserError(msg)
-Error for an error with a parser.
+#### parse.run(p, input, [userData])
+Run parser `p` against array like object 'input'. Returns success results, throws error results.
 
-#### ParseError(pos, msg)
-Base parse.js error for an error during parsing. An error for parse position 'pos' with message
-'msg'.
+```
+parse.run(
+    parse_text.string('ab'),
+    'abc'); // returns 'ab'
+
+parse.run(
+    parse_text.string('ab'),
+    'x'); // throws Expected 'a' found 'x'
+```
+
+#### parse.runStream(p, s, [userData])
+Run parser `p` against a potentially infinite [Nu][nu] stream `s`. Returns success results, throws error results.
+
+```
+parse.runStream(
+    parse_text.string('ab'),
+    stream.from('abc')); // returns 'ab'
+
+// Run against infinite, lazy stream
+parse.runStream(
+    parse_text.string('aaaaa'),
+    gen.repeat(Infinity, 'a')); // returns 'aaaaa'
+```
+
+#### parse.runState(p, state)
+Run parser `p` with 'state'. This is used if you have a custom parser state. Returns success results, throws error results. 
+
+```
+parse.runState(
+    parse_text.string('ab'),
+    new parse.ParserState(
+         parse.Position.initial,
+         stream.from('abc'),
+         {});
+ // returns 'ab'
+```
+
+#### parse.test(p, input, [userData])
+Same as `parse.run` but returns if the parser succeeded or failed.
+
+```
+parse.test(
+    parse_text.string('ab'),
+    'abc'); // returns true
+
+parse.run(
+    parse_text.string('ab'),
+    'x'); // returns false
+```
+
+#### parse.testStream(p, s, [userData])
+Same as `parse.runStream` but returns if the parser succeeded or failed.
+
+#### parse.testState(p, state)
+Same as `parse.runState` but returns if the parser succeeded or failed.
+
+
+#### parse.parse(p, input, userData, ok, err)
+Run parser `p` against `input`, calling `ok` if the parser succeeds and `err` if it fails. Returns result of continuation.
+
+```
+parse.parse(
+    parse_text.string('ab'),
+    'abc',
+    null
+    \x -> console.log("suc" + x),
+    \x -> console.log("error" + x));
+```
+
+#### parse.parseStream(p, s, userData, ok, err)
+Same as `parse.parse` but takes and stream `s` as input.
+
+#### parse.testState(p, state, ok, err)
+Same as `parse.runState` but takes an explicit parser state `state`.
+
+# Structures
+
+#### parse.Parser(impl)
+Base parser type. All Bennu parsers are instances of this object.
+
+You will probably never need to use this object directly, but all base parsers are instances of this object and it implements the [Fantasy Land][fl] methods.
+
+## Error Objects
+
+#### ParserError(message)
+Error thrown when there is an error with the parser definition itself (for example, calling `many` on a parser that succeeds and consumes no input).
+
+#### ParseError(position, message)
+Base type of error thrown durring during parsing.
+
+The `position` property gets the location where the error occurred.
+
+The `message` property gets the complete error description (you can also use `toString`).
+
+The `errorMessage` property gets the description of just the error, without the position information.
 
 #### MultipleError(...errors)
-Merges one or more 'ParserError' into a single error.
+Merges one or more `ParserError` into a single error.
 
-Position is the position of the first error. Message is combined messages from
-'errors'.
+The position is the position of the first error. The message is combined messages from `errors`.
 
 #### UnknownError(pos)
-ParseError at position 'pos' when the cause is unknown.
+Error whose exact cause is unknown.
 
 #### UnexpectError(pos, unexpected)
 ParseError when an unexpected token 'unexpected' is encountered at position 'pos'.
 
-
 #### ExpectedError(pos, expected, [found])
 ParseError when an unexpected token 'found' is encountered at position 'pos' when 
 'expected was expected'.
+
 
 [fl] : https://github.com/fantasyland/fantasy-land
 [nu] : https://github.com/mattbierner/nu
