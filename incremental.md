@@ -86,3 +86,5 @@ parse_inc.finish(1); // 'ab'
 
 #### `finish(r)`
 Signal paused parser `r` that no more input is coming. Returns result of completions. `r` is not mutated and can be feed more data, so finish can be used to inspect the working state.
+
+[Nu]: http://mattbierner.github.io/nu/
