@@ -11,7 +11,7 @@ parse.run(p, ''); // Error!
 parse.run(p, 'z'); // Error!
 parse.run(p, 'a'); // Error!
 parse.run(p, 'aa'); // stream of ['a', 'a'] 
-parse.run(p, 'aaaa); // stream of ['a', 'a'] 
+parse.run(p, 'aaaa'); // stream of ['a', 'a'] 
 ```
 
 #### `parse_lang.betweenTimes(min, max, p)`
