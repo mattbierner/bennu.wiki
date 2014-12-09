@@ -191,54 +191,60 @@ parse.run(tenA, 'aaaaaaaaaaaa'); // a
 ```
 
 ## Choice
+
 #### `parse.either(p, q)`
-Parser that succeeds with either 'p' or 'q'. Attempts 'p' first and if 'p' fails attempts 'q'
+Parser that succeeds with either parser `p` or `q`. Attempts `p` first and if `p` fails attempts `q`.
 
-If both fail, fails with a MultipleError with errors from 'p' and 'q'. 
+If both fail, fails with a `MultipleError` with errors from `p` and `q` combined. 
 
-    var p = parse.either(
+```javascript
+var p = parse.either(
+    parse_text.character('a'),
+    parse_text.character('b'));
+
+parse.run(p, 'a'); // a 
+parse.run(p, 'b'); // b
+parse.run(p, 'c'); // Error! MultipleError
+```
+Either does not automatically backtrack, use `parse.attempt` to add backtracking
+
+```javascript
+var p = parse.either(
+    parse.next(
         parse_text.character('a'),
-        parse_text.character('b'));
+        parse_text.character('b')),
+    parse.next(
+        parse_text.character('a'),
+        parse_text.character('c')));
+parse.run(p, 'ab'); // b
+parse.run(p, 'ac'); // Error! First parser succeeded on 'a' then failed on 'c'.
+// Returned error is the error from the first parser
+```
 
-    parse.run(p, 'a'); // a 
-    parse.run(p, 'b'); // b
-    parse.run(p, 'c'); // Error! MultipleError
-    
-    // Either does not automatically backtrack, use 'parse.attempt'
-    var p = parse.either(
-        parse.next(
-            parse_text.character('a'),
-            parse_text.character('b')),
-        parse.next(
-            parse_text.character('a'),
-            parse_text.character('c')));
-    parse.run(p, 'ab'); // b
-    parse.run(p, 'ac'); // Error! First parser succeeded on 'a' then failed on 'c'.
-    // Returned error is the error from the first parser
-
-
-#### parse.attempt(p)
-Parser that attempts to parse 'p' and can backtrack if needed. 
+#### `parse.attempt(p)`
+Parser that attempts to parse `p` and can backtrack if needed.
 
 Useful with `either` parsers
 
-    // Modified example from 'parse.either'
-    var p = parse.either(
-        parse.attempt(parse.next(
-            parse_text.character('a'),
-            parse_text.character('b'))),
-        parse.next(
-            parse_text.character('a'),
-            parse_text.character('c')));
+```javascript
+// Modified example from 'parse.either'
+var p = parse.either(
+    parse.attempt(parse.next(
+        parse_text.character('a'),
+        parse_text.character('b'))),
+    parse.next(
+        parse_text.character('a'),
+        parse_text.character('c')));
 
-    parse.run(p, 'ab'); // b
-    parse.run(p, 'ac'); // c
-    parse.run(p, 'z'); // Error! MultipleError 
+parse.run(p, 'ab'); // b
+parse.run(p, 'ac'); // c
+parse.run(p, 'z'); // Error! MultipleError 
+```
 
-#### parse.look(p)
+#### `parse.look(p)`
 Parse `p`, but don't consume any input if it succeeds. Returns results from `p`. This is the same as Parsec's `lookahead`
 
-```
+```javascript
 var p = parse.sequence(
     parse_text.character('a'),
     parse.look(parse_text.character('b')));
@@ -251,26 +257,33 @@ parse.run(p, 'a'); Error
 parse.run(parse.next(p, parse.anyToken), 'ab'); 'b'
 ```
 
+#### `parse.lookahead(p)`
+Like `parse.look`, but preserves user state after parsing `p`. `position` and `input` are still reverted.
 
-#### parse.choice(...choices)
-Attempts a variable number of parser in order until one succeeds or all fail. Returns result of first to succeed.
 
-When all fails, returns a MultipleError with all errors from 'choices'.
+#### `parse.choice(...choices)`
+Attempts a variable number of parsers in order until one succeeds, or all fail. Returns result of first to succeed.
 
-    var p = parse.choice(
-        parse_text.character('a'),
-        parse_text.character('b'),
-        parse_text.character('c')); 
-    parse.run(p, 'a'); // a
-    parse.run(p, 'b'); // b
-    parse.run(p, 'c'); // c
-    parse.run(p, 'z'); // Error! MultipleError
+When all fails, returns a MultipleError with all errors from `choices`.
 
-#### parse.choicea(choices)
+```javascript
+var p = parse.choice(
+    parse_text.character('a'),
+    parse_text.character('b'),
+    parse_text.character('c')); 
+parse.run(p, 'a'); // a
+parse.run(p, 'b'); // b
+parse.run(p, 'c'); // c
+parse.run(p, 'z'); // Error! MultipleError
+```
+
+#### `parse.choicea(choices)`
 Same as `choice`, but gets choices from array:
 
-```
-var p = parse.choicea(['a', 'b', 'c'].map(parse_text.character));
+```javascript
+var p = parse.choicea(
+    ['a', 'b', 'c']
+        .map(parse_text.character));
 
 parse.run(p, 'a'); // a
 parse.run(p, 'b'); // b
@@ -278,13 +291,19 @@ parse.run(p, 'c'); // c
 parse.run(p, 'z'); // Error! MultipleError
 ```
 
-#### parse.optional(default, p)
+#### `parse.choices(choices)`
+Same as `parse.choice` but get `parsers` as a [Nu][nu] stream. This allows parsing infinite lazy sequences of parsers.
+
+#### `parse.optional(default, p)`
 Parser `p` once, or return `default` if `p` fails. 
 
-    var p = parse.optional('def', parse_text.character('b'));
-    parse.run(p, 'b'); // b
-    parse.run(p, ''); // 'def'
-    parse.run(p, 'z'); // 'def'
+```javascript
+var p = parse.optional('def', parse_text.character('b'));
+parse.run(p, 'b'); // b
+parse.run(p, ''); // 'def'
+parse.run(p, 'z'); // 'def'
+```
+
 
 ## Enumeration
 #### parse.many(p)
