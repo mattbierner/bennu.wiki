@@ -355,6 +355,17 @@ parse.run(p, 'aaa'); // stream of ['a', 'a', 'a']
 parse.run(p, 'aabaa); // stream of ['a', 'a'] 
 ```
 
+#### `parse.manyTill(p, end)`
+Parser that consumes `p` until `end` matches. Does not consume `end`. Succeeds with a [Nu][nu] stream of results.
+
+```javascript
+var p = parse.manyTill(parse.anyToken, parse_text.character('!'));
+parse.run(p, ''); // stream of []
+parse.run(p, '!'); // stream of []
+parse.run(p, 'a!'); // stream of ['a'] 
+parse.run(p, 'ab!c'); // stream of ['a', 'b']
+```
+
 #### `parse.cons(p, q)`
 Parser that cons the result of `p` onto result of `q`. `q` must return a [Nu][nu] stream.
 
