@@ -91,7 +91,7 @@ parse.run(p, ' '); // Error!
 Parser that consumes any letter. 
 
 ```javascript
-var p = parse_text.anyLetter;
+var p = parse_text.letter;
 parse.run(p, ''); // Error! UnexpectError eof
 parse.run(p, 'a'); // 'a'
 parse.run(p, 'z'); // 'z'
