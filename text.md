@@ -87,8 +87,8 @@ parse.run(p, 'abc'); // 'a'
 parse.run(p, ' '); // Error!
 ```
 
-#### `parse_text.anyLetter`
-Parser that consumes any letter. 
+#### `parse_text.letter`
+Parser that consumes any letter character. 
 
 ```javascript
 var p = parse_text.letter;
